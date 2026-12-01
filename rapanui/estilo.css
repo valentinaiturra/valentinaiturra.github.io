@@ -1,0 +1,336 @@
+/* ====== ESTILO DE LA PÁGINA DE RAPA NUI (copia del de las campañas de Puyuhuapi) ======
+   Mismo diseño que visor_ctd.html, pero sin menú de campaña. */
+
+/* Colores coherentes con la línea de tiempo (linea_tiempo.html) */
+:root {
+  --fondo: #f6f4ef;
+  --texto: #22262b;
+  --texto-suave: #5c636b;
+  --acento: #0e3b52;            /* azul marino de la línea de tiempo */
+  --linea: #e1ddd3;
+  --blanco: #ffffff;
+  --error: #b3261e;
+  --resalte: #e0a526;
+  --cielo-horizonte: #e6eef1;
+  --mar-superficie: #b3d4de;
+  --mar-fondo: #6f9fb2;
+}
+
+* { box-sizing: border-box; }
+
+/* Asegura que lo marcado como "hidden" quede oculto aunque tenga otro display */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+.contenedor {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+
+/* ====== ENCABEZADO ====== */
+.cabecera {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--mar-superficie);   /* línea celeste, guiño a la superficie de la línea de tiempo */
+}
+/* Isobatas decorativas de fondo (isobatas.svg): tenues y desvanecidas hacia la izquierda, donde va el título */
+.cabecera::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("isobatas.svg") right center / cover no-repeat;
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 70%);
+          mask-image: linear-gradient(to right, transparent 25%, #000 70%);
+  pointer-events: none;
+}
+.cabecera-texto {
+  position: relative;            /* delante de las isobatas */
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 16px 22px;
+  /* Título a la izquierda, botón "Descargar datos" en el extremo derecho */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;               /* en pantallas angostas el botón baja */
+  gap: 16px;
+}
+#btnDatos { width: auto; margin-top: 0; padding: 10px 20px; font-size: 0.95rem; }
+.cabecera .subtitulo { margin-bottom: 0; }
+
+/* Etiqueta de estación del año (hemisferio sur), colores Okabe-Ito aptos para daltonismo */
+.temporada {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding: 3px 12px;
+  border: 1px solid;
+  border-radius: 999px;
+  vertical-align: middle;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.8rem;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+}
+.temporada::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.temporada.primavera { color: #00664a; background: #e3f3ed; border-color: #009e73; }
+.temporada.verano    { color: #8a5a00; background: #fdf2d8; border-color: #e69f00; }
+.temporada.otono     { color: #9a3f00; background: #fbe7d9; border-color: #d55e00; }
+.temporada.invierno  { color: #00507d; background: #e0edf6; border-color: #0072b2; }
+
+.volver {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.9rem;
+  color: var(--acento);
+  text-decoration: none;
+}
+.volver:hover { text-decoration: underline; }
+
+h1 {
+  margin: 0 0 2px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  line-height: 1.15;
+  font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+}
+.subtitulo {
+  margin: 0 0 20px;
+  font-family: "Fraunces", Georgia, serif;
+  font-style: italic;
+  color: var(--texto-suave);
+}
+
+/* ====== DISTRIBUCIÓN: mapa a la izquierda, perfil a la derecha ====== */
+.principal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.caja {
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+  box-shadow: 0 1px 3px rgba(14, 59, 82, 0.06), 0 4px 14px rgba(14, 59, 82, 0.05);
+}
+
+#mapa { height: 640px; border-radius: 6px; }
+
+/* ====== PANEL DEL PERFIL: gráfico a la izquierda, controles en columna a la derecha ====== */
+.zona-perfil {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 16px;
+}
+.panel h2 { margin: 0 0 2px; font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 1.4rem; }
+.info {
+  color: var(--texto-suave);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+
+.lateral { font-family: Arial, Helvetica, sans-serif; font-size: 0.9rem; }
+.campo { margin-bottom: 14px; }
+.lateral label { display: block; margin-bottom: 4px; color: var(--texto-suave); }
+
+/* Desde / hasta lado a lado dentro de la columna */
+.rango { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+select, input[type="number"] {
+  width: 100%;
+  font-size: 1rem;
+  padding: 7px 10px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  background: var(--blanco);
+  color: var(--texto);
+}
+button {
+  width: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.9rem;
+  padding: 9px 14px;
+  border: 1px solid var(--acento);
+  border-radius: 6px;
+  background: var(--blanco);
+  color: var(--acento);
+  cursor: pointer;
+}
+button:hover { background: var(--acento); color: var(--blanco); }
+select:focus-visible, input[type="number"]:focus-visible, button:focus-visible {
+  outline: 3px solid var(--resalte);
+  outline-offset: 2px;
+}
+
+#grafico { height: 640px; }   /* misma altura que el mapa: el perfil queda vertical */
+
+.vacio {
+  height: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--texto-suave);
+  padding: 24px;
+}
+
+#mensaje { color: var(--error); font-size: 0.9rem; margin-top: 8px; text-align: center; }
+/* Resumen del perfil: centrado, un dato por línea */
+#resumen {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  margin-top: 8px;
+  text-align: center;
+  white-space: pre-line;          /* respeta los saltos de línea */
+}
+
+/* Botón destacado (Descargar imagen): relleno azul marino */
+.boton-principal {
+  margin-top: 18px;
+  background: var(--acento);
+  color: var(--blanco);
+}
+.boton-principal:hover { background: #072636; color: var(--blanco); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:disabled:hover { background: var(--blanco); color: var(--acento); }
+.boton-principal:disabled:hover { background: var(--acento); color: var(--blanco); }
+
+/* ====== VENTANA EMERGENTE: DESCARGA DE DATOS ====== */
+#ventanaDescarga {
+  width: min(560px, calc(100% - 32px));
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  color: var(--texto);
+  box-shadow: 0 12px 40px rgba(14, 59, 82, 0.25);
+}
+#ventanaDescarga::backdrop { background: rgba(14, 59, 82, 0.35); }
+.ventana-contenido { padding: 22px 24px 20px; font-family: Arial, Helvetica, sans-serif; font-size: 0.92rem; }
+.ventana-contenido h2 {
+  margin: 0 0 16px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.35rem;
+  color: var(--acento);
+}
+.ventana-contenido h3 {
+  margin: 14px 0 8px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+}
+.grupo-titulo { display: flex; align-items: center; justify-content: space-between; }
+.atajos { display: flex; gap: 6px; }
+.atajos button { width: auto; padding: 3px 10px; font-size: 0.8rem; }
+
+.opciones { display: grid; gap: 6px; }
+.opciones-estaciones { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+.opciones-variables { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.opcion:has(input:checked) { border-color: var(--acento); background: #eef4f6; }
+.opcion input { accent-color: var(--acento); margin: 0; }
+
+.nota-descarga { margin: 12px 0 0; font-size: 0.82rem; color: var(--texto-suave); }
+#dlEstado:empty { display: none; }
+.ventana-botones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.ventana-botones button { width: auto; margin-top: 0; padding: 9px 18px; }
+
+/* Etiqueta permanente con el nombre de cada estación */
+.etiqueta-estacion {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;   /* borde oscuro para leerse sobre el satélite */
+  padding: 0;
+}
+.etiqueta-estacion::before { display: none; }
+
+/* ====== SECCIÓN VERTICAL (debajo del mapa y el perfil) ====== */
+.caja-seccion { margin-top: 20px; }
+.caja-seccion h2 {
+  margin: 0 0 4px;
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.4rem;
+}
+/* Controles en fila (variable arriba, profundidad abajo del gráfico) */
+.fila-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.9rem;
+}
+.fila-controles label { display: block; margin-bottom: 4px; color: var(--texto-suave); }
+.fila-controles > div { flex: 0 1 300px; }
+.fila-controles > .corto { flex: 0 1 140px; }
+.fila-controles > .boton { flex: 0 0 auto; }
+.fila-controles button { width: auto; }
+#secGrafico { height: 580px; margin: 12px 0; }
+#secEstado, #secResumen { color: var(--texto-suave); font-family: Arial, Helvetica, sans-serif; font-size: 0.85rem; margin-top: 8px; }
+#secMensaje { color: var(--error); font-family: Arial, Helvetica, sans-serif; font-size: 0.9rem; margin-top: 8px; }
+.nota-seccion {
+  margin: 14px 0 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--texto-suave);
+}
+
+footer {
+  margin-top: 28px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+/* Solo en pantallas angostas (celular): todo en una columna */
+@media (max-width: 700px) {
+  .principal { grid-template-columns: 1fr; }
+  #mapa { height: 420px; }
+  #grafico { height: 520px; }
+  .zona-perfil { grid-template-columns: 1fr; }
+  .lateral { order: -1; }   /* controles arriba del gráfico */
+  #secGrafico { height: 440px; }
+}

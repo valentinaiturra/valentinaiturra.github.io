@@ -1,0 +1,79 @@
+{
+ "estaciones": [
+  {
+   "id": "E55",
+   "lat": -27.225,
+   "lon": -109.488333
+  },
+  {
+   "id": "E54",
+   "lat": -27.226389,
+   "lon": -109.428333
+  },
+  {
+   "id": "E33",
+   "lat": -27.212778,
+   "lon": -109.365556
+  },
+  {
+   "id": "E35",
+   "lat": -27.195278,
+   "lon": -109.299444
+  },
+  {
+   "id": "E39",
+   "lat": -27.161111,
+   "lon": -109.237778
+  },
+  {
+   "id": "E40",
+   "lat": -27.105833,
+   "lon": -109.210833
+  }
+ ],
+ "campanas": [
+  {
+   "id": "rapanui_2026",
+   "nombre": "Noviembre 2026",
+   "orden": 1,
+   "archivos": {
+    "E55": {
+     "ruta": "datos/ctd/1_CTD_RAPA_NUI_E55_27.11.2026_09.55.xlsx",
+     "fecha": "2026-11-27",
+     "hora": "09:55",
+     "nota": null
+    },
+    "E54": {
+     "ruta": "datos/ctd/2_CTD_RAPA_NUI_E54_27.11.2026_11.19.xlsx",
+     "fecha": "2026-11-27",
+     "hora": "11:19",
+     "nota": null
+    },
+    "E33": {
+     "ruta": "datos/ctd/3_CTD_RAPA_NUI_E33_27.11.2026_12.14.xlsx",
+     "fecha": "2026-11-27",
+     "hora": "12:14",
+     "nota": null
+    },
+    "E35": {
+     "ruta": "datos/ctd/4_CTD_RAPA_NUI_E35_27.11.2026_14.12.xlsx",
+     "fecha": "2026-11-27",
+     "hora": "14:12",
+     "nota": null
+    },
+    "E39": {
+     "ruta": "datos/ctd/5_CTD_RAPA_NUI_E39_27.11.2026_15.51.xlsx",
+     "fecha": "2026-11-27",
+     "hora": "15:51",
+     "nota": null
+    },
+    "E40": {
+     "ruta": "datos/ctd/6_CTD_RAPA_NUI_E40_27.11.2026_17.11.xlsx",
+     "fecha": "2026-11-27",
+     "hora": "17:11",
+     "nota": null
+    }
+   }
+  }
+ ]
+}
