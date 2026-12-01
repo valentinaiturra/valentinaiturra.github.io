@@ -245,7 +245,9 @@ function dibujarPerfil(tabla, archivo) {
     x.push(v); y.push(p);
   });
 
-  const textoRango = `${desde !== null ? desde : "superficie"} a ${hasta !== null ? hasta + " m" : "fondo"}`;
+  // Ej.: "superficie y 50 m", "10 y 50 m", "10 m y fondo"
+  const textoDesde = desde === null ? "superficie" : (hasta === null ? `${desde} m` : `${desde}`);
+  const textoRango = `${textoDesde} y ${hasta !== null ? hasta + " m" : "fondo"}`;
   const titulo = `Estación ${nombreEstacion(estacionActual)} · ${campana.nombre}`;
   const nombreArchivo = `perfil_${estacionActual}_${campana.id}_${variable.replace(/[^A-Za-z0-9]+/g, "_")}` +
     (hayRango ? `_${desde !== null ? desde : 0}-${hasta !== null ? hasta : "fondo"}m` : "");
@@ -300,11 +302,15 @@ function dibujarPerfil(tabla, archivo) {
   const minimo = x.reduce((a, b) => Math.min(a, b));
   const maximo = x.reduce((a, b) => Math.max(a, b));
   const profMax = y.reduce((a, b) => Math.max(a, b));
+  // Un decimal con coma (formato chileno): 22.4567 → "22,5"
+  const unDecimal = v => v.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  // Unidad de la variable, tomada de su nombre: "Temperatura [°C]" → "°C"
+  const unidad = (etiqueta(variable).match(/\[([^\]]*)\]/) || [])[1];
   resumen.textContent = [
     `${x.length.toLocaleString("es-CL")} mediciones`,
     hayRango ? `entre ${textoRango}` : null,
-    `rango ${minimo.toFixed(3)} a ${maximo.toFixed(3)}`,
-    `profundidad máxima ${profMax.toFixed(1)} m`,
+    `Rango ${unDecimal(minimo)} a ${unDecimal(maximo)}${unidad ? " " + unidad : ""}`,
+    `Profundidad máxima ${unDecimal(profMax)} m`,
     archivo.nota ? `Nota del archivo: ${archivo.nota}` : null
   ].filter(Boolean).join("\n");
 }
