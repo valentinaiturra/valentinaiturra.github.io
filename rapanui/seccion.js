@@ -8,7 +8,9 @@
 // Estaciones de la sección, de oeste a este por la costa sur de Rapa Nui
 const ESTACIONES_TRANSECTO = ["E55", "E54", "E33", "E35", "E39", "E40"];
 const PASO_VERTICAL_M = 1;          // tamaño del promedio vertical (bin) en metros
-const COLUMNAS_HORIZONTALES = 300;  // resolución horizontal de la grilla interpolada
+// Resolución horizontal de la grilla interpolada. Con ~30 km de transecto, 100 columnas son ~0,3 km:
+// más fino que la separación entre estaciones, y mucho más rápido de dibujar que 300.
+const COLUMNAS_HORIZONTALES = 100;
 const COLOR_FONDO = "#bdbab3";      // zona bajo la profundidad máxima medida
 
 // Paletas cmocean (aproximadas con 8 colores), aptas para daltonismo
@@ -113,6 +115,7 @@ function escalaUmbrales(anclas, zmin, zmax) {
 
 // Sección ya calculada (se reutiliza al cambiar la profundidad, sin recalcular)
 let seccion = null;   // { variable, grilla, estaciones, sinDatos, distancias }
+const cacheSecciones = {};   // secciones ya calculadas, por variable
 
 // ====== DISTANCIA ======
 // Distancia en km entre dos puntos sobre la Tierra (fórmula del haversine)
@@ -216,6 +219,13 @@ async function calcularSeccion() {
   document.getElementById("secResumen").textContent = "";
 
   const variable = document.getElementById("secVariable").value;
+
+  // Si esta variable ya se calculó antes, se reutiliza (cambiar de variable y volver es instantáneo)
+  if (cacheSecciones[variable]) {
+    seccion = cacheSecciones[variable];
+    dibujarSeccion();
+    return;
+  }
   const distancias = distanciasAcumuladas();
 
   // Carga de los Excel del transecto (los ya leídos por el perfil no se descargan de nuevo)
@@ -254,6 +264,7 @@ async function calcularSeccion() {
   }
 
   seccion = { variable, grilla: construirGrilla(estaciones), estaciones, sinDatos, distancias };
+  cacheSecciones[variable] = seccion;
   dibujarSeccion();
 }
 
