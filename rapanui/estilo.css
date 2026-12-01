@@ -40,16 +40,8 @@ h1, h2, h3 { font-family: "Outfit", "Segoe UI", Arial, sans-serif; }
   overflow: hidden;
   background: linear-gradient(120deg, var(--oceano) 0%, var(--oceano-2) 100%);
   color: var(--blanco);
-}
-/* Dibujo propio a la derecha: fila de moáis sobre su ahu, apoyada en el borde inferior */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("cabecera.svg?v=2") right 4% bottom / auto 95% no-repeat;
-  -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 60%);
-          mask-image: linear-gradient(to right, transparent 25%, #000 60%);
-  pointer-events: none;
+  /* Cabecera sobria: solo el degradado azul y una línea fina rojo escoria abajo */
+  border-bottom: 4px solid var(--escoria);
 }
 .hero-texto {
   position: relative;
