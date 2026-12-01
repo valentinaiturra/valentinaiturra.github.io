@@ -41,12 +41,12 @@ h1, h2, h3 { font-family: "Outfit", "Segoe UI", Arial, sans-serif; }
   background: linear-gradient(120deg, var(--oceano) 0%, var(--oceano-2) 100%);
   color: var(--blanco);
 }
-/* Dibujo propio a la derecha: silueta de Rapa Nui con contornos y las estaciones */
+/* Dibujo propio a la derecha: fila de moáis sobre su ahu, apoyada en el borde inferior */
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("cabecera.svg?v=1") right 3% center / auto 150% no-repeat;
+  background: url("cabecera.svg?v=2") right 4% bottom / auto 95% no-repeat;
   -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 60%);
           mask-image: linear-gradient(to right, transparent 25%, #000 60%);
   pointer-events: none;
