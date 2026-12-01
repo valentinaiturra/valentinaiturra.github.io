@@ -210,6 +210,22 @@ select:focus-visible, input[type="number"]:focus-visible, button:focus-visible {
   overflow: visible;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));   /* sombra para que resalte sobre el satélite */
 }
+/* Número de la estación, centrado justo debajo de la punta del pin */
+.pin-numero {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 2px;
+  font-family: "Outfit", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;   /* contorno oscuro: se lee sobre el satélite */
+}
+.pin-estacion.elegido .pin-numero { font-size: 14px; }
 
 /* ====== SECCIÓN (abajo, a todo el ancho) ====== */
 .caja-seccion { margin-top: 18px; }

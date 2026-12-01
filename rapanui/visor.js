@@ -71,23 +71,23 @@ L.tileLayer(
 }).addTo(mapa);
 L.control.scale({ imperial: false }).addTo(mapa);
 
-// Pin de ubicación con el número de la estación adentro. La punta del pin marca el punto exacto.
-// Rojo escoria; la estación elegida, más grande y en turquesa; sin lance, gris.
+// Pin de ubicación pequeño, con el número de la estación debajo. La punta del pin marca el punto exacto.
+// Rojo escoria; al elegirlo (clic) se agranda y se pone turquesa; sin lance, gris.
 const COLOR_PIN = { normal: "#c0502f", elegido: "#1a8a8a", sinDatos: "#9aa0a6" };
 
 function crearPin(id, tipo) {
   const grande = tipo === "elegido";
-  const ancho = grande ? 38 : 30, alto = grande ? 50 : 40;
+  const ancho = grande ? 30 : 18, alto = grande ? 40 : 24;   // tamaño del pin [px]
   return L.divIcon({
-    className: "pin-estacion",
+    className: "pin-estacion" + (grande ? " elegido" : ""),
     iconSize: [ancho, alto],
     iconAnchor: [ancho / 2, alto - 1],     // la punta del pin, abajo al centro
     html: `<svg viewBox="0 0 30 40" width="${ancho}" height="${alto}" aria-hidden="true">
              <path d="M15 1.5C7.5 1.5 1.5 7.4 1.5 14.8 1.5 24.6 15 38.5 15 38.5S28.5 24.6 28.5 14.8C28.5 7.4 22.5 1.5 15 1.5Z"
-                   fill="${COLOR_PIN[tipo]}" stroke="#ffffff" stroke-width="2"/>
-             <text x="15" y="19.2" text-anchor="middle" font-size="11.5" font-weight="700"
-                   font-family="Outfit, Arial, sans-serif" fill="#ffffff">${nombreEstacion(id)}</text>
-           </svg>`
+                   fill="${COLOR_PIN[tipo]}" stroke="#ffffff" stroke-width="2.5"/>
+             <circle cx="15" cy="14.5" r="5" fill="#ffffff"/>
+           </svg>
+           <span class="pin-numero">${nombreEstacion(id)}</span>`
   });
 }
 

@@ -38,27 +38,52 @@ function escalaColor(variable) {
   return colores.map((c, i) => [i / (colores.length - 1), c]);
 }
 
-// ====== OXÍGENO: paleta "oxy" amarrada a umbrales fijos ======
-// En vez de repartir los colores entre el mínimo y el máximo de los datos, cada color corresponde
-// a un valor real: rojo = bajo (hipoxia), gris = intermedio, amarillo = alto (sobresaturación).
-// Cada lista es [valor, color]; un valor repetido produce un corte nítido de color en ese umbral.
-const ROJO_OSCURO = "#400505", ROJO_CLARO = "#c1272d";
-const GRIS_OSCURO = "#6e6e6d", GRIS_CLARO = "#e0e0df";
-const AMARILLO = "#ebf34b", AMARILLO_OSCURO = "#ddaf19";
+// ====== OXÍGENO: paleta "oxy" de cmocean amarrada a umbrales fijos ======
+// La paleta oxy tiene 3 tramos: rojo (hipoxia), gris (valores normales) y amarillo (sobresaturación).
+// En cmocean el rojo ocupa el primer 20 % de la paleta, el gris va del 20 % al 79,6 % y el amarillo
+// el resto. Aquí se amarra para que el paso rojo→gris caiga justo en el umbral bajo y el paso
+// gris→amarillo justo en el umbral alto. La escala queda FIJA (no depende de los datos que se ven),
+// así un mismo color significa siempre el mismo valor.
+// Colores tomados de cmocean.cm.oxy (Python), muestreados en cada tramo.
+const OXY_ROJO = ["#400505", "#500709", "#62070d", "#72060f", "#83080c", "#8f1808"];
+const OXY_GRIS = ["#504f4f", "#5f5f5e", "#6f6f6e", "#81807f", "#929190", "#a3a2a1", "#b5b5b4", "#cac9c8", "#dededd", "#f4f4f3"];
+const OXY_AMARILLO = ["#f8fe69", "#ebf248", "#e9e032", "#e5cf28", "#e1be20", "#ddaf19"];
+const OXY_INICIO_GRIS = 51 / 255, OXY_FIN_GRIS = 203 / 255;   // dónde parte y termina el gris en cmocean
+
+// Arma la lista [valor, color] de la paleta oxy para dos umbrales.
+// Devuelve también el mínimo y máximo de la escala (donde parte el rojo y termina el amarillo).
+function paletaOxy(umbralBajo, umbralAlto) {
+  const unidadesPorPaleta = (umbralAlto - umbralBajo) / (OXY_FIN_GRIS - OXY_INICIO_GRIS);
+  const minimo = umbralBajo - OXY_INICIO_GRIS * unidadesPorPaleta;
+  const maximo = umbralAlto + (1 - OXY_FIN_GRIS) * unidadesPorPaleta;
+  // Reparte los colores de un tramo entre dos valores
+  const tramo = (colores, v0, v1) => colores.map((c, i) => [v0 + (v1 - v0) * i / (colores.length - 1), c]);
+  return {
+    minimo, maximo,
+    // Un valor repetido (el umbral) produce un corte nítido de color
+    anclas: [
+      ...tramo(OXY_ROJO, minimo, umbralBajo),
+      ...tramo(OXY_GRIS, umbralBajo, umbralAlto),
+      ...tramo(OXY_AMARILLO, umbralAlto, maximo)
+    ]
+  };
+}
+
 const UMBRALES_OXIGENO = {
-  // Saturación [%]: rojo desde 30 % hacia abajo, amarillo desde 100 % hacia arriba
-  "Dissolved O₂ saturation": [
-    [0, ROJO_OSCURO], [30, ROJO_CLARO],
-    [30, GRIS_OSCURO], [100, GRIS_CLARO],
-    [100, AMARILLO], [150, AMARILLO_OSCURO]
-  ],
-  // Concentración [µmol/L]: rojo bajo 89 (≈ 2 mL/L, umbral de hipoxia), amarillo sobre 296
-  "Dissolved O₂ concentration": [
-    [0, ROJO_OSCURO], [89, ROJO_CLARO],
-    [89, GRIS_OSCURO], [296, GRIS_CLARO],
-    [296, AMARILLO], [450, AMARILLO_OSCURO]
-  ]
+  // Concentración [µmol/L]: rojo bajo 89 (≈ 2 mL/L, hipoxia), amarillo sobre 297 (saturado)
+  // "marcas": números de la barra de color (incluyen los umbrales, donde cambia el color)
+  "Dissolved O₂ concentration": { ...paletaOxy(89, 297), marcas: [50, 89, 150, 200, 250, 297, 350] },
+  // Saturación [%]: rojo bajo 30 %, amarillo sobre 100 %
+  "Dissolved O₂ saturation": { ...paletaOxy(30, 100), marcas: [10, 30, 50, 75, 100, 120] }
 };
+
+// Intervalo "redondo" (1, 2, 5, 10, 20, 50…) para las isolíneas, según el rango de los datos
+function pasoRedondo(rango, nLineas) {
+  const bruto = rango / nLineas;
+  const potencia = Math.pow(10, Math.floor(Math.log10(bruto)));
+  const factor = [1, 2, 5, 10].find(f => f * potencia >= bruto);
+  return factor * potencia;
+}
 
 // Mezcla dos colores hex: f = 0 → c1, f = 1 → c2
 function mezclarColor(c1, c2, f) {
@@ -281,10 +306,20 @@ function dibujarSeccion() {
   zRec.forEach(fila => fila.forEach(v => {
     if (v !== null) { if (v < zmin) zmin = v; if (v > zmax) zmax = v; }
   }));
-  const anclas = UMBRALES_OXIGENO[variable];
-  const colores = anclas && zmax > zmin
-    ? { colorscale: escalaUmbrales(anclas, zmin, zmax), zmin, zmax, zauto: false }
-    : { colorscale: escalaColor(variable) };
+  // Oxígeno: escala de colores fija (paleta oxy amarrada a los umbrales) e isolíneas
+  // repartidas en el rango de los datos visibles, para que se note la variación
+  const oxigeno = UMBRALES_OXIGENO[variable];
+  const anclas = oxigeno ? oxigeno.anclas : null;
+  let colores = { colorscale: escalaColor(variable) };
+  let lineasContorno = {};
+  if (oxigeno && zmax > zmin) {
+    colores = {
+      colorscale: escalaUmbrales(anclas, oxigeno.minimo, oxigeno.maximo),
+      zmin: oxigeno.minimo, zmax: oxigeno.maximo, zauto: false
+    };
+    const paso = pasoRedondo(zmax - zmin, 10);
+    lineasContorno = { start: Math.ceil(zmin / paso) * paso, end: Math.floor(zmax / paso) * paso, size: paso };
+  }
 
   const trazos = [
     // Sección coloreada con líneas de contorno
@@ -293,7 +328,9 @@ function dibujarSeccion() {
       x: grilla.x, y: yRec, z: zRec,
       ...colores,
       ncontours: 20,
+      autocontour: !lineasContorno.size,   // oxígeno: isolíneas fijadas arriba; resto: automáticas
       contours: {
+        ...lineasContorno,
         coloring: "heatmap", showlabels: true,
         // Números de las isolíneas: oscuros en el oxígeno (su paleta es gris claro y amarillo),
         // blancos en las demás variables (paletas más oscuras)
@@ -304,7 +341,9 @@ function dibujarSeccion() {
       colorbar: {
         title: { text: nombreVar, side: "right", font: LETRA_EJE },
         tickfont: LETRA_NUMEROS,
-        thickness: 16, outlinewidth: 0
+        thickness: 16, outlinewidth: 0,
+        // Oxígeno: números fijos en la barra, con los umbrales incluidos
+        ...(oxigeno ? { tickmode: "array", tickvals: oxigeno.marcas } : {})
       },
       hovertemplate: `Distancia: %{x:.1f} km<br>Profundidad: %{y:.0f} m<br>${nombreVar}: %{z:.3f}<extra></extra>`
     },
