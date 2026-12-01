@@ -302,15 +302,15 @@ function dibujarPerfil(tabla, archivo) {
   const minimo = x.reduce((a, b) => Math.min(a, b));
   const maximo = x.reduce((a, b) => Math.max(a, b));
   const profMax = y.reduce((a, b) => Math.max(a, b));
-  // Un decimal con coma (formato chileno): 22.4567 → "22,5"
-  const unDecimal = v => v.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  // Números con coma (formato chileno): decimales(22.4567, 2) → "22,46"
+  const decimales = (v, n) => v.toLocaleString("es-CL", { minimumFractionDigits: n, maximumFractionDigits: n });
   // Unidad de la variable, tomada de su nombre: "Temperatura [°C]" → "°C"
   const unidad = (etiqueta(variable).match(/\[([^\]]*)\]/) || [])[1];
   resumen.textContent = [
     `${x.length.toLocaleString("es-CL")} mediciones`,
     hayRango ? `entre ${textoRango}` : null,
-    `Rango ${unDecimal(minimo)} a ${unDecimal(maximo)}${unidad ? " " + unidad : ""}`,
-    `Profundidad máxima ${unDecimal(profMax)} m`,
+    `Rango ${decimales(minimo, 2)} a ${decimales(maximo, 2)}${unidad ? " " + unidad : ""}`,
+    `Profundidad máxima ${decimales(profMax, 1)} m`,
     archivo.nota ? `Nota del archivo: ${archivo.nota}` : null
   ].filter(Boolean).join("\n");
 }
