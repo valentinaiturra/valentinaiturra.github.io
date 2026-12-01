@@ -14,7 +14,7 @@ function iniciarDescarga() {
   // Una casilla por estación con datos en esta campaña (sin marcar al inicio)
   Object.keys(campana.archivos).sort().forEach(id => {
     cajaEstaciones.insertAdjacentHTML("beforeend",
-      `<label class="opcion"><input type="checkbox" name="estacion" value="${id}"> ${id}</label>`);
+      `<label class="opcion"><input type="checkbox" name="estacion" value="${id}"> ${nombreEstacion(id)}</label>`);
   });
   // Una casilla por variable de la lista del visor (sin marcar al inicio)
   VARIABLES_MOSTRADAS.forEach(n => {
@@ -68,7 +68,7 @@ async function generarExcel() {
   try {
     for (let i = 0; i < estaciones.length; i++) {
       const id = estaciones[i];
-      estado.textContent = `Preparando… estación ${id} (${i + 1} de ${estaciones.length})`;
+      estado.textContent = `Preparando… estación ${nombreEstacion(id)} (${i + 1} de ${estaciones.length})`;
       const archivo = campana.archivos[id];
       const tabla = await cargarTabla(archivo.ruta);   // usa los Excel ya leídos si están en memoria
       const prof = tabla.columnas[COLUMNA_PROFUNDIDAD];
@@ -79,7 +79,7 @@ async function generarExcel() {
       prof.forEach((d, k) => {
         if (d === null) return;
         const t = tiempo[k];
-        const fila = { "Estación": id, [COL_TIEMPO]: t === null || t === undefined ? "" : t, [colProf]: d };
+        const fila = { "Estación": nombreEstacion(id),[COL_TIEMPO]: t === null || t === undefined ? "" : t, [colProf]: d };
         variables.forEach(v => {
           const valor = tabla.columnas[v] ? tabla.columnas[v][k] : null;
           fila[etiqueta(v)] = valor === null ? "" : valor;
@@ -89,7 +89,7 @@ async function generarExcel() {
       });
       const est = indice.estaciones.find(e => e.id === id);
       resumenEstaciones.push({
-        "Estación": id, "Latitud": est.lat, "Longitud": est.lon,
+        "Estación": nombreEstacion(id), "Latitud": est.lat, "Longitud": est.lon,
         "Fecha": fecha, "Hora": archivo.hora || "", "Mediciones": n
       });
     }

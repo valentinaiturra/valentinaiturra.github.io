@@ -50,6 +50,10 @@ const NOMBRES = {
 };
 const etiqueta = nombre => NOMBRES[nombre] || nombre;
 
+// Nombre que se muestra de cada estación: solo el número, sin la "E" del id ("E55" → "55").
+// El id con "E" se sigue usando por dentro (índice y archivos), así los datos no cambian.
+const nombreEstacion = id => id.replace(/^E/, "");
+
 let indice = null;            // contenido de indice.json
 let campana = null;           // la campaña de esta página
 let estacionActual = null;    // ej. "E05"
@@ -67,19 +71,35 @@ L.tileLayer(
 }).addTo(mapa);
 L.control.scale({ imperial: false }).addTo(mapa);
 
-// Rojo escoria con borde blanco; la estación elegida, más grande y en turquesa
-const estiloNormal = { radius: 7, color: "#ffffff", weight: 2, fillColor: "#c0502f", fillOpacity: 1 };
-const estiloElegido = { radius: 10, color: "#ffffff", weight: 3, fillColor: "#2ec4b6", fillOpacity: 1 };
-// Estación sin lance en esta campaña: gris y sin clic
-const estiloSinDatos = { radius: 6, color: "#ffffff", weight: 1, fillColor: "#9aa0a6", fillOpacity: 0.8 };
+// Pin de ubicación con el número de la estación adentro. La punta del pin marca el punto exacto.
+// Rojo escoria; la estación elegida, más grande y en turquesa; sin lance, gris.
+const COLOR_PIN = { normal: "#c0502f", elegido: "#1a8a8a", sinDatos: "#9aa0a6" };
+
+function crearPin(id, tipo) {
+  const grande = tipo === "elegido";
+  const ancho = grande ? 38 : 30, alto = grande ? 50 : 40;
+  return L.divIcon({
+    className: "pin-estacion",
+    iconSize: [ancho, alto],
+    iconAnchor: [ancho / 2, alto - 1],     // la punta del pin, abajo al centro
+    html: `<svg viewBox="0 0 30 40" width="${ancho}" height="${alto}" aria-hidden="true">
+             <path d="M15 1.5C7.5 1.5 1.5 7.4 1.5 14.8 1.5 24.6 15 38.5 15 38.5S28.5 24.6 28.5 14.8C28.5 7.4 22.5 1.5 15 1.5Z"
+                   fill="${COLOR_PIN[tipo]}" stroke="#ffffff" stroke-width="2"/>
+             <text x="15" y="19.2" text-anchor="middle" font-size="11.5" font-weight="700"
+                   font-family="Outfit, Arial, sans-serif" fill="#ffffff">${nombreEstacion(id)}</text>
+           </svg>`
+  });
+}
 
 function dibujarEstaciones() {
   const limites = [];
   indice.estaciones.forEach(est => {
     const tieneDatos = Boolean(campana.archivos[est.id]);
-    const marcador = L.circleMarker([est.lat, est.lon], tieneDatos ? estiloNormal : estiloSinDatos)
-      .addTo(mapa)
-      .bindTooltip(est.id, { permanent: true, direction: "right", offset: [8, 0], className: "etiqueta-estacion" });
+    const marcador = L.marker([est.lat, est.lon], {
+      icon: crearPin(est.id, tieneDatos ? "normal" : "sinDatos"),
+      title: "Estación " + nombreEstacion(est.id),
+      interactive: tieneDatos
+    }).addTo(mapa);
     if (tieneDatos) marcador.on("click", () => elegirEstacion(est.id));
     marcadores[est.id] = marcador;
     limites.push([est.lat, est.lon]);
@@ -101,7 +121,7 @@ function dibujarListaEstaciones() {
     boton.type = "button";
     boton.className = "estacion-item";
     boton.dataset.id = est.id;
-    boton.innerHTML = `<span class="estacion-id">${est.id}</span><span class="estacion-hora">${archivo.hora || ""}</span>`;
+    boton.innerHTML = `<span class="estacion-id">${nombreEstacion(est.id)}</span><span class="estacion-hora">${archivo.hora || ""}</span>`;
     boton.addEventListener("click", () => elegirEstacion(est.id));
     lista.appendChild(boton);
   });
@@ -146,9 +166,9 @@ async function cargarTabla(ruta) {
 const fechaChilena = f => f ? f.split("-").reverse().join("-") : "";
 
 function elegirEstacion(id) {
-  if (estacionActual) marcadores[estacionActual].setStyle(estiloNormal);
+  if (estacionActual) marcadores[estacionActual].setIcon(crearPin(estacionActual, "normal")).setZIndexOffset(0);
   estacionActual = id;
-  marcadores[id].setStyle(estiloElegido).bringToFront();
+  marcadores[id].setIcon(crearPin(id, "elegido")).setZIndexOffset(1000);   // queda encima de los demás
   // Marca la estación elegida en la lista
   document.querySelectorAll(".estacion-item").forEach(b => b.classList.toggle("activa", b.dataset.id === id));
 
@@ -156,7 +176,7 @@ function elegirEstacion(id) {
   const archivo = campana.archivos[id];
   document.getElementById("sinEstacion").hidden = true;
   document.getElementById("conEstacion").hidden = false;
-  document.getElementById("tituloEstacion").textContent = "Estación " + id;
+  document.getElementById("tituloEstacion").textContent = "Estación " + nombreEstacion(id);
   document.getElementById("infoEstacion").innerHTML =
     `${Math.abs(est.lat).toFixed(4)}° S, ${Math.abs(est.lon).toFixed(4)}° O` +
     (archivo.fecha ? `<br>Lance: ${fechaChilena(archivo.fecha)}${archivo.hora ? " · " + archivo.hora : ""}` : "");
@@ -226,7 +246,7 @@ function dibujarPerfil(tabla, archivo) {
   });
 
   const textoRango = `${desde !== null ? desde : "superficie"} a ${hasta !== null ? hasta + " m" : "fondo"}`;
-  const titulo = `Estación ${estacionActual} · ${campana.nombre}`;
+  const titulo = `Estación ${nombreEstacion(estacionActual)} · ${campana.nombre}`;
   const nombreArchivo = `perfil_${estacionActual}_${campana.id}_${variable.replace(/[^A-Za-z0-9]+/g, "_")}` +
     (hayRango ? `_${desde !== null ? desde : 0}-${hasta !== null ? hasta : "fondo"}m` : "");
 

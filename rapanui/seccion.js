@@ -326,7 +326,7 @@ function dibujarSeccion() {
       x: [e.dist, e.dist],
       y: [0, (e.perfil.length - 1) * PASO_VERTICAL_M],
       line: { color: "rgba(0,0,0,0.55)", width: 1, dash: "dot" },
-      hovertemplate: `${e.id} · ${e.dist.toFixed(1)} km · ${((e.perfil.length - 1) * PASO_VERTICAL_M).toFixed(0)} m<extra></extra>`,
+      hovertemplate: `Estación ${nombreEstacion(e.id)} ·${e.dist.toFixed(1)} km · ${((e.perfil.length - 1) * PASO_VERTICAL_M).toFixed(0)} m<extra></extra>`,
       showlegend: false
     }))
   ];
@@ -334,7 +334,7 @@ function dibujarSeccion() {
   // Nombre de cada estación sobre la sección
   const nombresEstaciones = estaciones.map(e => ({
     x: e.dist, y: 1, xref: "x", yref: "paper", yanchor: "bottom",
-    text: e.id, showarrow: false, textangle: -90,
+    text: nombreEstacion(e.id), showarrow: false, textangle: -90,
     font: { family: LETRA_GRAFICO.family, size: 12, color: "#0e3b52" }
   }));
 
@@ -355,7 +355,7 @@ function dibujarSeccion() {
     paper_bgcolor: "#ffffff",
     plot_bgcolor: "#ffffff",
     xaxis: {
-      title: { text: "Distancia desde E55 [km]", font: LETRA_EJE },
+      title: { text: "Distancia desde la estación 55 [km]", font: LETRA_EJE },
       tickfont: LETRA_NUMEROS,
       range: [0, distancias[distancias.length - 1]],   // siempre de E55 a E40
       zeroline: false, showgrid: false, ticks: "outside", ticklen: 4,
