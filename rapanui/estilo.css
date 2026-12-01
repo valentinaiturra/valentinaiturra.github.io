@@ -1,19 +1,21 @@
-/* ====== ESTILO DE LA PÁGINA DE RAPA NUI (copia del de las campañas de Puyuhuapi) ======
-   Mismo diseño que visor_ctd.html, pero sin menú de campaña. */
+/* ====== ESTILO DE LA PÁGINA DE RAPA NUI ======
+   Identidad propia (distinta de Puyuhuapi): azul Pacífico profundo, rojo escoria
+   (la piedra de los pukao de los moai) y turquesa; tipografía Outfit.
+   Organización: lista de estaciones | perfil vertical | mapa, y la sección debajo. */
 
-/* Colores coherentes con la línea de tiempo (linea_tiempo.html) */
 :root {
-  --fondo: #f6f4ef;
-  --texto: #22262b;
-  --texto-suave: #5c636b;
-  --acento: #0e3b52;            /* azul marino de la línea de tiempo */
-  --linea: #e1ddd3;
+  --fondo: #f2f5f6;             /* blanco frío */
+  --texto: #14222b;
+  --texto-suave: #5a6b75;
+  --oceano: #0b3954;            /* azul Pacífico profundo */
+  --oceano-2: #12557a;
+  --escoria: #c0502f;           /* rojo escoria: acento */
+  --escoria-oscuro: #9d3f23;
+  --turquesa: #1a8a8a;          /* estación elegida */
+  --turquesa-claro: #e3f4f3;
+  --linea: #dbe3e6;
   --blanco: #ffffff;
   --error: #b3261e;
-  --resalte: #e0a526;
-  --cielo-horizonte: #e6eef1;
-  --mar-superficie: #b3d4de;
-  --mar-fondo: #6f9fb2;
 }
 
 * { box-sizing: border-box; }
@@ -23,173 +25,196 @@
 
 body {
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 17px;
-  line-height: 1.6;
+  font-family: "Segoe UI", Roboto, Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
   color: var(--texto);
   background: var(--fondo);
 }
 
-.contenedor {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 16px 48px;
-}
+h1, h2, h3 { font-family: "Outfit", "Segoe UI", Arial, sans-serif; }
 
-/* ====== ENCABEZADO ====== */
-.cabecera {
+/* ====== ENCABEZADO: banda azul Pacífico ====== */
+.hero {
   position: relative;
   overflow: hidden;
-  margin-bottom: 24px;
-  border-bottom: 2px solid var(--mar-superficie);   /* línea celeste, guiño a la superficie de la línea de tiempo */
+  background: linear-gradient(120deg, var(--oceano) 0%, var(--oceano-2) 100%);
+  color: var(--blanco);
 }
-/* Isobatas decorativas de fondo (isobatas.svg): tenues y desvanecidas hacia la izquierda, donde va el título */
-.cabecera::before {
+/* Isobatas decorativas en blanco tenue (el mismo dibujo, invertido a claro) */
+.hero::before {
   content: "";
   position: absolute;
   inset: 0;
   background: url("isobatas.svg") right center / cover no-repeat;
-  opacity: 0.3;
-  -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 70%);
-          mask-image: linear-gradient(to right, transparent 25%, #000 70%);
+  filter: invert(1);
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(to right, transparent 30%, #000 75%);
+          mask-image: linear-gradient(to right, transparent 30%, #000 75%);
   pointer-events: none;
 }
-.cabecera-texto {
-  position: relative;            /* delante de las isobatas */
-  max-width: 1280px;
+.hero-texto {
+  position: relative;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 20px 16px 22px;
-  /* Título a la izquierda, botón "Descargar datos" en el extremo derecho */
+  padding: 34px 20px 30px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;               /* en pantallas angostas el botón baja */
+  flex-wrap: wrap;
   gap: 16px;
 }
-#btnDatos { width: auto; margin-top: 0; padding: 10px 20px; font-size: 0.95rem; }
-.cabecera .subtitulo { margin-bottom: 0; }
+.hero h1 {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.subtitulo {
+  margin: 6px 0 0;
+  font-family: "Outfit", "Segoe UI", Arial, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #bcd6e3;
+}
 
-/* Etiqueta de estación del año (hemisferio sur), colores Okabe-Ito aptos para daltonismo */
+/* Etiqueta de estación del año (Okabe-Ito, apta para daltonismo) */
 .temporada {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-left: 10px;
+  margin-left: 14px;
   padding: 3px 12px;
   border: 1px solid;
   border-radius: 999px;
   vertical-align: middle;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   font-size: 0.8rem;
-  font-weight: bold;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
-.temporada::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
+.temporada::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .temporada.primavera { color: #00664a; background: #e3f3ed; border-color: #009e73; }
 .temporada.verano    { color: #8a5a00; background: #fdf2d8; border-color: #e69f00; }
 .temporada.otono     { color: #9a3f00; background: #fbe7d9; border-color: #d55e00; }
 .temporada.invierno  { color: #00507d; background: #e0edf6; border-color: #0072b2; }
 
-.volver {
-  display: inline-block;
-  margin-bottom: 10px;
-  font-family: Arial, Helvetica, sans-serif;
+/* ====== BOTONES Y CAMPOS ====== */
+button {
+  font-family: inherit;
   font-size: 0.9rem;
-  color: var(--acento);
-  text-decoration: none;
+  padding: 9px 14px;
+  border: 1px solid var(--oceano);
+  border-radius: 8px;
+  background: var(--blanco);
+  color: var(--oceano);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
-.volver:hover { text-decoration: underline; }
+button:hover { background: var(--oceano); color: var(--blanco); }
+.boton-principal { background: var(--escoria); border-color: var(--escoria); color: var(--blanco); font-weight: 600; }
+.boton-principal:hover { background: var(--escoria-oscuro); border-color: var(--escoria-oscuro); color: var(--blanco); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:disabled:hover { background: var(--blanco); color: var(--oceano); }
+.boton-principal:disabled:hover { background: var(--escoria); color: var(--blanco); }
+#btnDatos { padding: 11px 22px; font-size: 0.95rem; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
 
-h1 {
-  margin: 0 0 2px;
-  font-family: "Fraunces", Georgia, serif;
-  font-weight: 600;
-  line-height: 1.15;
-  font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+select, input[type="number"] {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 8px 10px;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  background: var(--blanco);
+  color: var(--texto);
 }
-.subtitulo {
-  margin: 0 0 20px;
-  font-family: "Fraunces", Georgia, serif;
-  font-style: italic;
-  color: var(--texto-suave);
+select:focus-visible, input[type="number"]:focus-visible, button:focus-visible {
+  outline: 3px solid var(--turquesa);
+  outline-offset: 2px;
 }
 
-/* ====== DISTRIBUCIÓN: mapa a la izquierda, perfil a la derecha ====== */
-.principal {
+/* ====== DISTRIBUCIÓN: lista | perfil | mapa ====== */
+.contenedor {
+  max-width: 1400px;
+  margin: -18px auto 0;          /* las tarjetas se montan un poco sobre la banda azul */
+  padding: 0 20px 48px;
+  position: relative;
+}
+.tablero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 230px minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 18px;
+  align-items: stretch;
 }
 
 .caja {
   background: var(--blanco);
   border: 1px solid var(--linea);
-  border-radius: 10px;
-  padding: 16px;
+  border-radius: 14px;
+  padding: 18px;
   min-width: 0;
-  box-shadow: 0 1px 3px rgba(14, 59, 82, 0.06), 0 4px 14px rgba(14, 59, 82, 0.05);
+  box-shadow: 0 2px 6px rgba(11, 57, 84, 0.05), 0 10px 28px rgba(11, 57, 84, 0.06);
 }
 
-#mapa { height: 640px; border-radius: 6px; }
-
-/* ====== PANEL DEL PERFIL: gráfico a la izquierda, controles en columna a la derecha ====== */
-.zona-perfil {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
-  gap: 16px;
-}
-.panel h2 { margin: 0 0 2px; font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 1.4rem; }
-.info {
+/* Títulos pequeños en mayúsculas (Estaciones, Variable…) */
+.rotulo {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   color: var(--texto-suave);
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  margin: 0 0 16px;
 }
 
-.lateral { font-family: Arial, Helvetica, sans-serif; font-size: 0.9rem; }
-.campo { margin-bottom: 14px; }
-.lateral label { display: block; margin-bottom: 4px; color: var(--texto-suave); }
-
-/* Desde / hasta lado a lado dentro de la columna */
-.rango { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-select, input[type="number"] {
+/* ====== COLUMNA IZQUIERDA ====== */
+.lista-estaciones { display: flex; flex-direction: column; gap: 6px; margin-bottom: 22px; }
+.estacion-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   width: 100%;
-  font-size: 1rem;
-  padding: 7px 10px;
+  padding: 9px 12px;
   border: 1px solid var(--linea);
-  border-radius: 6px;
+  border-left: 4px solid var(--escoria);
+  border-radius: 8px;
   background: var(--blanco);
   color: var(--texto);
+  text-align: left;
 }
-button {
-  width: 100%;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.9rem;
-  padding: 9px 14px;
-  border: 1px solid var(--acento);
-  border-radius: 6px;
-  background: var(--blanco);
-  color: var(--acento);
-  cursor: pointer;
+.estacion-item:hover { background: #f6f9fa; color: var(--texto); border-color: #c5d2d7; border-left-color: var(--escoria); }
+.estacion-item.activa {
+  background: var(--turquesa-claro);
+  border-color: var(--turquesa);
+  border-left-color: var(--turquesa);
 }
-button:hover { background: var(--acento); color: var(--blanco); }
-select:focus-visible, input[type="number"]:focus-visible, button:focus-visible {
-  outline: 3px solid var(--resalte);
-  outline-offset: 2px;
-}
+.estacion-id { font-family: "Outfit", Arial, sans-serif; font-weight: 600; font-size: 1rem; }
+.estacion-hora { font-size: 0.8rem; color: var(--texto-suave); }
 
-#grafico { height: 640px; }   /* misma altura que el mapa: el perfil queda vertical */
+.campo { margin-bottom: 14px; }
+.campo label { display: block; margin-bottom: 4px; font-size: 0.85rem; color: var(--texto-suave); }
+.rango { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lateral #btnTodo, .lateral #btnDescargar { width: 100%; }
+.lateral #btnDescargar { margin-top: 16px; }
 
+/* Resumen del perfil: centrado, un dato por línea */
+#resumen {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  text-align: center;
+  white-space: pre-line;
+  color: var(--texto-suave);
+}
+#mensaje { margin-top: 8px; font-size: 0.9rem; text-align: center; color: var(--error); }
+
+/* ====== PERFIL (centro) ====== */
+.panel-perfil h2 { margin: 0; font-size: 1.45rem; font-weight: 600; color: var(--oceano); }
+.info { margin: 2px 0 8px; font-size: 0.82rem; line-height: 1.5; color: var(--texto-suave); }
+#grafico { height: 600px; }
 .vacio {
-  height: 100%;
   min-height: 300px;
   display: flex;
   align-items: center;
@@ -199,57 +224,64 @@ select:focus-visible, input[type="number"]:focus-visible, button:focus-visible {
   padding: 24px;
 }
 
-#mensaje { color: var(--error); font-size: 0.9rem; margin-top: 8px; text-align: center; }
-/* Resumen del perfil: centrado, un dato por línea */
-#resumen {
-  color: var(--texto-suave);
-  font-size: 0.85rem;
-  line-height: 1.7;
-  margin-top: 8px;
-  text-align: center;
-  white-space: pre-line;          /* respeta los saltos de línea */
-}
+/* ====== MAPA (derecha) ====== */
+.panel-mapa { padding: 8px; }
+#mapa { height: 100%; min-height: 600px; border-radius: 10px; }
 
-/* Botón destacado (Descargar imagen): relleno azul marino */
-.boton-principal {
-  margin-top: 18px;
-  background: var(--acento);
-  color: var(--blanco);
+/* Etiqueta permanente con el nombre de cada estación en el mapa */
+.etiqueta-estacion {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-family: "Outfit", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 0 3px #000, 0 0 3px #000;
+  padding: 0;
 }
-.boton-principal:hover { background: #072636; color: var(--blanco); }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
-button:disabled:hover { background: var(--blanco); color: var(--acento); }
-.boton-principal:disabled:hover { background: var(--acento); color: var(--blanco); }
+.etiqueta-estacion::before { display: none; }
+
+/* ====== SECCIÓN (abajo, a todo el ancho) ====== */
+.caja-seccion { margin-top: 18px; }
+.caja-seccion h2 { margin: 0 0 4px; font-size: 1.45rem; font-weight: 600; color: var(--oceano); }
+.fila-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+.fila-controles label { display: block; margin-bottom: 4px; font-size: 0.85rem; color: var(--texto-suave); }
+.fila-controles > div { flex: 0 1 300px; }
+.fila-controles > .corto { flex: 0 1 140px; }
+.fila-controles > .boton { flex: 0 0 auto; }
+#secGrafico { height: 560px; margin: 12px 0; }
+#secEstado, #secResumen { margin-top: 8px; font-size: 0.85rem; color: var(--texto-suave); }
+#secMensaje { margin-top: 8px; font-size: 0.9rem; color: var(--error); }
 
 /* ====== VENTANA EMERGENTE: DESCARGA DE DATOS ====== */
 #ventanaDescarga {
   width: min(560px, calc(100% - 32px));
   padding: 0;
   border: none;
-  border-radius: 12px;
+  border-radius: 14px;
   color: var(--texto);
-  box-shadow: 0 12px 40px rgba(14, 59, 82, 0.25);
+  box-shadow: 0 16px 48px rgba(11, 57, 84, 0.3);
 }
-#ventanaDescarga::backdrop { background: rgba(14, 59, 82, 0.35); }
-.ventana-contenido { padding: 22px 24px 20px; font-family: Arial, Helvetica, sans-serif; font-size: 0.92rem; }
-.ventana-contenido h2 {
-  margin: 0 0 16px;
-  font-family: "Fraunces", Georgia, serif;
-  font-weight: 600;
-  font-size: 1.35rem;
-  color: var(--acento);
-}
+#ventanaDescarga::backdrop { background: rgba(11, 57, 84, 0.45); }
+.ventana-contenido { padding: 22px 24px 20px; font-size: 0.92rem; }
+.ventana-contenido h2 { margin: 0 0 16px; font-size: 1.4rem; font-weight: 600; color: var(--oceano); }
 .ventana-contenido h3 {
   margin: 14px 0 8px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   color: var(--texto-suave);
 }
 .grupo-titulo { display: flex; align-items: center; justify-content: space-between; }
 .atajos { display: flex; gap: 6px; }
-.atajos button { width: auto; padding: 3px 10px; font-size: 0.8rem; }
-
+.atajos button { padding: 3px 10px; font-size: 0.8rem; }
 .opciones { display: grid; gap: 6px; }
 .opciones-estaciones { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
 .opciones-variables { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
@@ -259,78 +291,30 @@ button:disabled:hover { background: var(--blanco); color: var(--acento); }
   gap: 6px;
   padding: 5px 8px;
   border: 1px solid var(--linea);
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   user-select: none;
 }
-.opcion:has(input:checked) { border-color: var(--acento); background: #eef4f6; }
-.opcion input { accent-color: var(--acento); margin: 0; }
-
+.opcion:has(input:checked) { border-color: var(--turquesa); background: var(--turquesa-claro); }
+.opcion input { accent-color: var(--turquesa); margin: 0; }
 .nota-descarga { margin: 12px 0 0; font-size: 0.82rem; color: var(--texto-suave); }
 #dlEstado:empty { display: none; }
 .ventana-botones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-.ventana-botones button { width: auto; margin-top: 0; padding: 9px 18px; }
+.ventana-botones button { padding: 9px 18px; }
 
-/* Etiqueta permanente con el nombre de cada estación */
-.etiqueta-estacion {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 11px;
-  font-weight: bold;
-  color: #ffffff;
-  text-shadow: 0 0 3px #000, 0 0 3px #000;   /* borde oscuro para leerse sobre el satélite */
-  padding: 0;
-}
-.etiqueta-estacion::before { display: none; }
-
-/* ====== SECCIÓN VERTICAL (debajo del mapa y el perfil) ====== */
-.caja-seccion { margin-top: 20px; }
-.caja-seccion h2 {
-  margin: 0 0 4px;
-  font-family: "Fraunces", Georgia, serif;
-  font-weight: 600;
-  font-size: 1.4rem;
-}
-/* Controles en fila (variable arriba, profundidad abajo del gráfico) */
-.fila-controles {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.9rem;
-}
-.fila-controles label { display: block; margin-bottom: 4px; color: var(--texto-suave); }
-.fila-controles > div { flex: 0 1 300px; }
-.fila-controles > .corto { flex: 0 1 140px; }
-.fila-controles > .boton { flex: 0 0 auto; }
-.fila-controles button { width: auto; }
-#secGrafico { height: 580px; margin: 12px 0; }
-#secEstado, #secResumen { color: var(--texto-suave); font-family: Arial, Helvetica, sans-serif; font-size: 0.85rem; margin-top: 8px; }
-#secMensaje { color: var(--error); font-family: Arial, Helvetica, sans-serif; font-size: 0.9rem; margin-top: 8px; }
-.nota-seccion {
-  margin: 14px 0 0;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.82rem;
-  line-height: 1.5;
-  color: var(--texto-suave);
+/* ====== PANTALLAS MEDIANAS: lista arriba en fila, perfil y mapa lado a lado ====== */
+@media (max-width: 1100px) {
+  .tablero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .lateral { grid-column: 1 / -1; }
+  .lista-estaciones { flex-direction: row; flex-wrap: wrap; }
+  .estacion-item { width: auto; flex: 1 1 110px; }
 }
 
-footer {
-  margin-top: 28px;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.85rem;
-  color: var(--texto-suave);
-}
-
-/* Solo en pantallas angostas (celular): todo en una columna */
+/* ====== CELULAR: todo en una columna ====== */
 @media (max-width: 700px) {
-  .principal { grid-template-columns: 1fr; }
-  #mapa { height: 420px; }
+  .tablero { grid-template-columns: 1fr; }
   #grafico { height: 520px; }
-  .zona-perfil { grid-template-columns: 1fr; }
-  .lateral { order: -1; }   /* controles arriba del gráfico */
+  #mapa { min-height: 400px; }
   #secGrafico { height: 440px; }
+  .hero-texto { padding: 26px 16px 30px; }
 }

@@ -4,7 +4,7 @@
 // Es el mismo visor de visor_ctd.html, pero con la campaña fija: solo se eligen estación, variable y profundidad.
 
 // ====== AJUSTES (puedes cambiarlos) ======
-const RAIZ = "";                                   // las páginas están en campanas/, los datos en la raíz
+const RAIZ = "";                                   // la página y sus datos están en la misma carpeta (rapanui/)
 const ARCHIVO_INDICE = RAIZ + "datos/indice.json";
 const COLUMNA_PROFUNDIDAD = "Depth";
 const COLUMNAS_EXCLUIDAS = ["Time", COLUMNA_PROFUNDIDAD];   // no aparecen en el menú de variables
@@ -22,11 +22,11 @@ const VARIABLES_MOSTRADAS = [
 // Variables de la lista que tienen al menos un dato en una tabla
 const variablesDisponibles = tabla =>
   VARIABLES_MOSTRADAS.filter(n => tabla.columnas[n] && tabla.columnas[n].some(v => v !== null));
-const COLOR_PERFIL = "#1b6ca8";
+const COLOR_PERFIL = "#c0502f";   // rojo escoria (acento de la página de Rapa Nui)
 
-// Letras de los gráficos (perfil y sección), coherentes con la línea de tiempo.
-// Nota: al descargar el PNG, si el navegador no incluye la fuente Fraunces, el título sale en Georgia.
-const LETRA_TITULO = { family: "Fraunces, Georgia, serif", size: 19, color: "#0e3b52" };
+// Letras de los gráficos (perfil y sección), con la tipografía Outfit de la página.
+// Nota: al descargar el PNG, si el navegador no incluye la fuente Outfit, el título sale en Arial.
+const LETRA_TITULO = { family: "Outfit, Arial, sans-serif", size: 19, color: "#0b3954" };
 const LETRA_GRAFICO = { family: "'Segoe UI', Roboto, Arial, Helvetica, sans-serif", size: 13, color: "#22262b" };
 const LETRA_EJE = { size: 14, color: "#22262b" };      // nombre de cada eje
 const LETRA_NUMEROS = { size: 12, color: "#4a5158" };  // números de los ejes
@@ -67,9 +67,9 @@ L.tileLayer(
 }).addTo(mapa);
 L.control.scale({ imperial: false }).addTo(mapa);
 
-// Celeste brillante: resalta sobre el verde del bosque y el azul oscuro del agua (y se distingue del naranjo elegido)
-const estiloNormal = { radius: 7, color: "#ffffff", weight: 2, fillColor: "#19b5ff", fillOpacity: 1 };
-const estiloElegido = { radius: 10, color: "#ffffff", weight: 3, fillColor: "#e0a526", fillOpacity: 1 };
+// Rojo escoria con borde blanco; la estación elegida, más grande y en turquesa
+const estiloNormal = { radius: 7, color: "#ffffff", weight: 2, fillColor: "#c0502f", fillOpacity: 1 };
+const estiloElegido = { radius: 10, color: "#ffffff", weight: 3, fillColor: "#2ec4b6", fillOpacity: 1 };
 // Estación sin lance en esta campaña: gris y sin clic
 const estiloSinDatos = { radius: 6, color: "#ffffff", weight: 1, fillColor: "#9aa0a6", fillOpacity: 0.8 };
 
@@ -85,6 +85,26 @@ function dibujarEstaciones() {
     limites.push([est.lat, est.lon]);
   });
   mapa.fitBounds(limites, { padding: [30, 30] });
+  dibujarListaEstaciones();
+}
+
+// ====== LISTA DE ESTACIONES (columna izquierda) ======
+// Un botón por estación, en el orden del índice (de oeste a este), con la hora del lance.
+// Funciona igual que hacer clic en el mapa.
+function dibujarListaEstaciones() {
+  const lista = document.getElementById("listaEstaciones");
+  if (!lista) return;
+  indice.estaciones.forEach(est => {
+    const archivo = campana.archivos[est.id];
+    if (!archivo) return;
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "estacion-item";
+    boton.dataset.id = est.id;
+    boton.innerHTML = `<span class="estacion-id">${est.id}</span><span class="estacion-hora">${archivo.hora || ""}</span>`;
+    boton.addEventListener("click", () => elegirEstacion(est.id));
+    lista.appendChild(boton);
+  });
 }
 
 // ====== LECTURA DEL EXCEL ======
@@ -150,6 +170,8 @@ function elegirEstacion(id) {
   if (estacionActual) marcadores[estacionActual].setStyle(estiloNormal);
   estacionActual = id;
   marcadores[id].setStyle(estiloElegido).bringToFront();
+  // Marca la estación elegida en la lista
+  document.querySelectorAll(".estacion-item").forEach(b => b.classList.toggle("activa", b.dataset.id === id));
 
   const est = indice.estaciones.find(e => e.id === id);
   const archivo = campana.archivos[id];
@@ -342,6 +364,9 @@ if (typeof L === "undefined" || typeof XLSX === "undefined" || typeof Plotly ===
       if (nEstaciones) nEstaciones.textContent = `${Object.keys(campana.archivos).length} estaciones`;
       mostrarTemporada();
       dibujarEstaciones();
+      // La página abre mostrando la primera estación (la más al oeste), así nunca aparece vacía
+      const primera = indice.estaciones.find(e => campana.archivos[e.id]);
+      if (primera) elegirEstacion(primera.id);
       // Si la página tiene ventana de descarga de datos (descarga_campana.js), se inicia aquí
       if (typeof iniciarDescarga === "function") iniciarDescarga();
       // Si la página también tiene sección vertical (seccion_campana.js), se inicia aquí

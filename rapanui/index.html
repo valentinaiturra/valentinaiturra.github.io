@@ -6,10 +6,10 @@
   <title>Rapa Nui · CTD</title>
   <meta name="description" content="Perfiles CTD frente a la costa sur de Rapa Nui, noviembre 2026">
 
-  <!-- Tipografía Fraunces (la misma de las campañas de Puyuhuapi) -->
+  <!-- Tipografía Outfit (títulos) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
   <!-- Leaflet: mapa interactivo -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -17,15 +17,15 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <!-- Plotly (versión "cartesian": líneas, puntos y contornos): perfil y sección -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.3/plotly-cartesian.min.js"></script>
-  <!-- "?v=1": versión de los archivos. Súbela (v=2, v=3…) cada vez que cambien,
+  <!-- "?v=N": versión de los archivos. Súbela cada vez que cambien,
        así el navegador descarga la versión nueva en vez de usar una copia guardada. -->
-  <link rel="stylesheet" href="estilo.css?v=1">
+  <link rel="stylesheet" href="estilo.css?v=2">
 </head>
 
 <body>
-  <!-- ====== ENCABEZADO ====== -->
-  <header class="cabecera">
-    <div class="cabecera-texto">
+  <!-- ====== ENCABEZADO: banda azul Pacífico ====== -->
+  <header class="hero">
+    <div class="hero-texto">
       <div>
         <!-- La etiqueta de estación del año se completa sola desde la fecha de la campaña -->
         <h1>Rapa Nui<span id="temporada" class="temporada" hidden></span></h1>
@@ -63,60 +63,59 @@
     </div>
   </dialog>
 
-  <div class="contenedor">
+  <main class="contenedor">
+    <!-- ====== LISTA | PERFIL | MAPA ====== -->
+    <div class="tablero">
+      <!-- Columna izquierda: estaciones y controles del perfil -->
+      <aside class="caja lateral">
+        <h3 class="rotulo">Estaciones</h3>
+        <!-- Se llena sola desde el índice (de oeste a este), con la hora de cada lance -->
+        <div id="listaEstaciones" class="lista-estaciones"></div>
 
-    <div class="principal">
-      <!-- ====== MAPA ====== -->
-      <div class="caja">
-        <div id="mapa" role="region" aria-label="Mapa de estaciones"></div>
-      </div>
+        <div id="conEstacion" hidden>
+          <div class="campo">
+            <label for="selVariable">Variable</label>
+            <select id="selVariable"></select>
+          </div>
 
-      <!-- ====== PERFIL ====== -->
-      <div class="caja panel">
-        <div id="sinEstacion" class="vacio">Haz clic en una estación del mapa para ver su perfil.</div>
-
-        <div id="conEstacion" class="zona-perfil" hidden>
-          <!-- Gráfico (izquierda) -->
-          <div id="grafico"></div>
-
-          <!-- Columna de controles (derecha) -->
-          <div class="lateral">
-            <h2 id="tituloEstacion"></h2>
-            <p class="info" id="infoEstacion"></p>
-
-            <div class="campo">
-              <label for="selVariable">Variable</label>
-              <select id="selVariable"></select>
-            </div>
-
-            <!-- Rango de profundidad: casilla vacía = sin límite por ese lado -->
-            <div class="campo">
-              <div class="rango">
-                <div>
-                  <label for="profDesde">Desde [m]</label>
-                  <input type="number" id="profDesde" min="0" step="1" inputmode="decimal" placeholder="superficie">
-                </div>
-                <div>
-                  <label for="profHasta">Hasta [m]</label>
-                  <input type="number" id="profHasta" min="0" step="1" inputmode="decimal" placeholder="fondo">
-                </div>
+          <!-- Rango de profundidad: casilla vacía = sin límite por ese lado -->
+          <div class="campo">
+            <div class="rango">
+              <div>
+                <label for="profDesde">Desde [m]</label>
+                <input type="number" id="profDesde" min="0" step="1" inputmode="decimal" placeholder="superficie">
+              </div>
+              <div>
+                <label for="profHasta">Hasta [m]</label>
+                <input type="number" id="profHasta" min="0" step="1" inputmode="decimal" placeholder="fondo">
               </div>
             </div>
-            <div class="campo">
-              <button type="button" id="btnTodo">Todo el perfil</button>
-            </div>
-
-            <div id="resumen"></div>
-            <div id="mensaje"></div>
-
-            <button type="button" id="btnDescargar" class="boton-principal">Descargar imagen</button>
           </div>
+          <button type="button" id="btnTodo">Todo el perfil</button>
+
+          <div id="resumen"></div>
+          <div id="mensaje"></div>
+
+          <button type="button" id="btnDescargar" class="boton-principal">Descargar imagen</button>
         </div>
-      </div>
+      </aside>
+
+      <!-- Centro: perfil vertical -->
+      <section class="caja panel-perfil">
+        <h2 id="tituloEstacion"></h2>
+        <p class="info" id="infoEstacion"></p>
+        <div id="sinEstacion" class="vacio">Cargando estaciones…</div>
+        <div id="grafico"></div>
+      </section>
+
+      <!-- Derecha: mapa -->
+      <section class="caja panel-mapa">
+        <div id="mapa" role="region" aria-label="Mapa de estaciones"></div>
+      </section>
     </div>
 
     <!-- ====== SECCIÓN (de oeste a este por la costa sur: E55 → E40) ====== -->
-    <div class="caja caja-seccion">
+    <section class="caja caja-seccion">
       <h2>Sección transversal</h2>
 
       <div id="secGrafico"></div>
@@ -146,13 +145,13 @@
       <div id="secEstado"></div>
       <div id="secResumen"></div>
       <div id="secMensaje"></div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <!-- Qué campaña mostrar (id en datos/indice.json) -->
   <script>const CAMPANA_ID = "rapanui_2026";</script>
-  <script src="visor.js?v=1"></script>
-  <script src="seccion.js?v=1"></script>
+  <script src="visor.js?v=2"></script>
+  <script src="seccion.js?v=2"></script>
   <script src="descarga.js?v=1"></script>
 </body>
 </html>

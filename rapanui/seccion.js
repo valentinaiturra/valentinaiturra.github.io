@@ -295,7 +295,9 @@ function dibujarSeccion() {
       ncontours: 20,
       contours: {
         coloring: "heatmap", showlabels: true,
-        labelfont: { family: LETRA_GRAFICO.family, size: 11, color: "#ffffff" }
+        // Números de las isolíneas: oscuros en el oxígeno (su paleta es gris claro y amarillo),
+        // blancos en las demás variables (paletas más oscuras)
+        labelfont: { family: LETRA_GRAFICO.family, size: 11, color: anclas ? "#0e1a22" : "#ffffff" }
       },
       line: { width: 0.5, color: "rgba(0,0,0,0.35)" },
       connectgaps: false,
