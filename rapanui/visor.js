@@ -141,27 +141,6 @@ async function cargarTabla(ruta) {
   return cacheTablas[ruta];
 }
 
-// ====== ESTACIÓN DEL AÑO (hemisferio sur, estaciones meteorológicas) ======
-// Verano: dic–feb · Otoño: mar–may · Invierno: jun–ago · Primavera: sep–nov
-function temporadaAustral(mes) {
-  if (mes === 12 || mes <= 2) return { clase: "verano", texto: "Verano austral" };
-  if (mes <= 5) return { clase: "otono", texto: "Otoño austral" };
-  if (mes <= 8) return { clase: "invierno", texto: "Invierno austral" };
-  return { clase: "primavera", texto: "Primavera austral" };
-}
-
-function mostrarTemporada() {
-  const etiquetaTemporada = document.getElementById("temporada");
-  if (!etiquetaTemporada) return;
-  // Mes de la campaña, tomado de la fecha del primer lance (ej. "2023-09-12" → 9)
-  const fecha = Object.values(campana.archivos).map(a => a.fecha).find(Boolean);
-  if (!fecha) return;
-  const t = temporadaAustral(Number(fecha.split("-")[1]));
-  etiquetaTemporada.textContent = t.texto;
-  etiquetaTemporada.classList.add(t.clase);
-  etiquetaTemporada.hidden = false;
-}
-
 // ====== PANEL ======
 // Fecha del índice (2023-09-12) en formato chileno (12-09-2023)
 const fechaChilena = f => f ? f.split("-").reverse().join("-") : "";
@@ -359,10 +338,6 @@ if (typeof L === "undefined" || typeof XLSX === "undefined" || typeof Plotly ===
       indice = datos;
       campana = indice.campanas.find(c => c.id === CAMPANA_ID);
       if (!campana) throw new Error(`La campaña "${CAMPANA_ID}" no está en el índice`);
-      // Número de estaciones en el subtítulo (solo si la página tiene ese espacio)
-      const nEstaciones = document.getElementById("nEstaciones");
-      if (nEstaciones) nEstaciones.textContent = `${Object.keys(campana.archivos).length} estaciones`;
-      mostrarTemporada();
       dibujarEstaciones();
       // La página abre mostrando la primera estación (la más al oeste), así nunca aparece vacía
       const primera = indice.estaciones.find(e => campana.archivos[e.id]);

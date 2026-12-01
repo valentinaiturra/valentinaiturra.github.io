@@ -48,9 +48,13 @@ h1, h2, h3 { font-family: "Outfit", "Segoe UI", Arial, sans-serif; }
   max-width: 1400px;
   margin: 0 auto;
   padding: 34px 20px 30px;
+  /* Título a la izquierda y botón de descarga a la derecha */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
 }
-/* Botón bajo el subtítulo (la derecha queda libre para el dibujo) */
-.hero-texto .boton-principal { margin-top: 16px; }
 .hero h1 {
   margin: 0;
   font-weight: 700;
