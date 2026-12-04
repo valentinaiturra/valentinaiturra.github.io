@@ -116,37 +116,37 @@
    "archivos": {
     "E55": {
      "ruta": "datos/ctd/1_CTD_RAPA_NUI_E55_27.11.2026_09.55.xlsx",
-     "fecha": "2026-11-27",
+     "fecha": "2026-11-26",
      "hora": "09:55",
      "nota": null
     },
     "E54": {
      "ruta": "datos/ctd/2_CTD_RAPA_NUI_E54_27.11.2026_11.19.xlsx",
-     "fecha": "2026-11-27",
+     "fecha": "2026-11-26",
      "hora": "11:19",
      "nota": null
     },
     "E33": {
      "ruta": "datos/ctd/3_CTD_RAPA_NUI_E33_27.11.2026_12.14.xlsx",
-     "fecha": "2026-11-27",
+     "fecha": "2026-11-26",
      "hora": "12:14",
      "nota": null
     },
     "E35": {
      "ruta": "datos/ctd/4_CTD_RAPA_NUI_E35_27.11.2026_14.12.xlsx",
-     "fecha": "2026-11-27",
+     "fecha": "2026-11-26",
      "hora": "14:12",
      "nota": null
     },
     "E39": {
      "ruta": "datos/ctd/5_CTD_RAPA_NUI_E39_27.11.2026_15.51.xlsx",
-     "fecha": "2026-11-27",
+     "fecha": "2026-11-26",
      "hora": "15:51",
      "nota": null
     },
     "E40": {
      "ruta": "datos/ctd/6_CTD_RAPA_NUI_E40_27.11.2026_17.11.xlsx",
-     "fecha": "2026-11-27",
+     "fecha": "2026-11-26",
      "hora": "17:11",
      "nota": null
     },
