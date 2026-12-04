@@ -5,10 +5,13 @@
 // Es la misma sección de transecto_ctd.html, con la campaña fija y recorte por profundidad.
 
 // ====== AJUSTES (puedes cambiarlos) ======
-// Estaciones de la sección, de oeste a este por la costa sur de Rapa Nui
-const ESTACIONES_TRANSECTO = ["E55", "E54", "E33", "E35", "E39", "E40"];
+// Estaciones de la sección: las del grupo abierto (GRUPOS en visor.js), en el orden de esa lista.
+//   Estaciones:  55 → 54 → 33 → 35 → 39 → 40 → 41 → Hanga O Teo → 48 (rodeando la isla por el sur, este y norte)
+//   Transecto P: T2/P1 → P2 → P3 → P4 → P5 (desde la costa hacia mar adentro)
+//   Transecto T: T0 → T7 (de sur a norte por la costa oeste)
+const estacionesTransecto = () => GRUPOS[grupoActual === null ? 0 : grupoActual].estaciones;
 const PASO_VERTICAL_M = 1;          // tamaño del promedio vertical (bin) en metros
-// Resolución horizontal de la grilla interpolada. Con ~30 km de transecto, 100 columnas son ~0,3 km:
+// Resolución horizontal de la grilla interpolada. Con ~50 km (el recorrido más largo), 100 columnas son ~0,5 km:
 // más fino que la separación entre estaciones, y mucho más rápido de dibujar que 300.
 const COLUMNAS_HORIZONTALES = 100;
 const COLOR_FONDO = "#bdbab3";      // zona bajo la profundidad máxima medida
@@ -115,7 +118,8 @@ function escalaUmbrales(anclas, zmin, zmax) {
 
 // Sección ya calculada (se reutiliza al cambiar la profundidad, sin recalcular)
 let seccion = null;   // { variable, grilla, estaciones, sinDatos, distancias }
-const cacheSecciones = {};   // secciones ya calculadas, por variable
+const cacheSecciones = {};   // secciones ya calculadas, por grupo y variable ("1|Salinity")
+let seccionIniciada = false; // true cuando el menú de variables ya está listo (ver iniciarSeccion)
 
 // ====== DISTANCIA ======
 // Distancia en km entre dos puntos sobre la Tierra (fórmula del haversine)
@@ -127,9 +131,9 @@ function distanciaKm(lat1, lon1, lat2, lon2) {
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
-// Distancia acumulada desde E55, siguiendo el orden de la sección
-function distanciasAcumuladas() {
-  const coords = ESTACIONES_TRANSECTO.map(id => indice.estaciones.find(e => e.id === id));
+// Distancia acumulada desde la primera estación, siguiendo el orden de la sección
+function distanciasAcumuladas(ids) {
+  const coords = ids.map(id => indice.estaciones.find(e => e.id === id));
   const distancias = [0];
   for (let i = 1; i < coords.length; i++) {
     distancias.push(distancias[i - 1] +
@@ -219,20 +223,24 @@ async function calcularSeccion() {
   document.getElementById("secResumen").textContent = "";
 
   const variable = document.getElementById("secVariable").value;
+  const grupo = grupoActual;
+  const ids = estacionesTransecto();
+  const clave = `${grupo}|${variable}`;
+  document.getElementById("secGrupo").textContent = "· " + GRUPOS[grupo === null ? 0 : grupo].nombre;
 
-  // Si esta variable ya se calculó antes, se reutiliza (cambiar de variable y volver es instantáneo)
-  if (cacheSecciones[variable]) {
-    seccion = cacheSecciones[variable];
+  // Si esta sección ya se calculó antes, se reutiliza (cambiar de grupo o variable y volver es instantáneo)
+  if (cacheSecciones[clave]) {
+    seccion = cacheSecciones[clave];
     dibujarSeccion();
     return;
   }
-  const distancias = distanciasAcumuladas();
+  const distancias = distanciasAcumuladas(ids);
 
   // Carga de los Excel del transecto (los ya leídos por el perfil no se descargan de nuevo)
   const tablas = [];
-  for (let i = 0; i < ESTACIONES_TRANSECTO.length; i++) {
-    const id = ESTACIONES_TRANSECTO[i];
-    estado.textContent = `Cargando datos… estación ${id} (${i + 1} de ${ESTACIONES_TRANSECTO.length})`;
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    estado.textContent = `Cargando datos… estación ${nombreEstacion(id)} (${i + 1} de ${ids.length})`;
     const archivo = campana.archivos[id];
     try {
       tablas.push(archivo ? await cargarTabla(archivo.ruta) : null);
@@ -242,18 +250,18 @@ async function calcularSeccion() {
   }
   estado.textContent = "";
 
-  // Si la variable cambió mientras cargaba, no dibujar una sección vieja
-  if (variable !== document.getElementById("secVariable").value) return;
+  // Si la variable o el grupo cambiaron mientras cargaba, no dibujar una sección vieja
+  if (variable !== document.getElementById("secVariable").value || grupo !== grupoActual) return;
 
   // Perfil promediado de cada estación con datos de esta variable
   const estaciones = [], sinDatos = [];
-  ESTACIONES_TRANSECTO.forEach((id, i) => {
+  ids.forEach((id, i) => {
     const tabla = tablas[i];
     const perfil = tabla && tabla.columnas[variable]
       ? promediarPerfil(tabla.columnas[COLUMNA_PROFUNDIDAD], tabla.columnas[variable])
       : null;
     if (perfil) estaciones.push({ id, dist: distancias[i], perfil });
-    else sinDatos.push(id);
+    else sinDatos.push(nombreEstacion(id));
   });
 
   if (estaciones.length < 2) {
@@ -263,8 +271,8 @@ async function calcularSeccion() {
     return;
   }
 
-  seccion = { variable, grilla: construirGrilla(estaciones), estaciones, sinDatos, distancias };
-  cacheSecciones[variable] = seccion;
+  seccion = { variable, grupo, grilla: construirGrilla(estaciones), estaciones, sinDatos, distancias, primera: ids[0] };
+  cacheSecciones[clave] = seccion;
   dibujarSeccion();
 }
 
@@ -283,7 +291,8 @@ function leerRangoSeccion() {
 // ====== DIBUJO (cuando cambia la variable o la profundidad) ======
 function dibujarSeccion() {
   if (!seccion) return;
-  const { variable, grilla, estaciones, sinDatos, distancias } = seccion;
+  const { variable, grupo, grilla, estaciones, sinDatos, distancias, primera } = seccion;
+  const nombreGrupo = GRUPOS[grupo === null ? 0 : grupo].nombre;
   const mensaje = document.getElementById("secMensaje");
   mensaje.textContent = "";
 
@@ -389,10 +398,10 @@ function dibujarSeccion() {
   }));
 
   const sufijo = hayRango ? `_${desde !== null ? desde : 0}-${hasta !== null ? hasta : "fondo"}m` : "";
-  // Para el botón "Descargar imagen": en el PNG el título incluye la campaña
+  // Para el botón "Descargar imagen": en el PNG el título incluye el grupo y la campaña
   seccionDescarga = {
-    titulo: `${nombreSinUnidad} · ${campana.nombre}`,
-    nombreArchivo: `seccion_${campana.id}_${variable.replace(/[^A-Za-z0-9]+/g, "_")}${sufijo}`
+    titulo: `${nombreSinUnidad} · ${nombreGrupo} · ${campana.nombre}`,
+    nombreArchivo: `seccion_${campana.id}_${nombreGrupo.replace(/\s+/g, "")}_${variable.replace(/[^A-Za-z0-9]+/g, "_")}${sufijo}`
   };
 
   Plotly.react("secGrafico", trazos, {
@@ -405,9 +414,9 @@ function dibujarSeccion() {
     paper_bgcolor: "#ffffff",
     plot_bgcolor: "#ffffff",
     xaxis: {
-      title: { text: "Distancia desde la estación 55 [km]", font: LETRA_EJE },
+      title: { text: `Distancia desde la estación ${nombreEstacion(primera)} [km]`, font: LETRA_EJE },
       tickfont: LETRA_NUMEROS,
-      range: [0, distancias[distancias.length - 1]],   // siempre de E55 a E40
+      range: [0, distancias[distancias.length - 1]],   // siempre de la primera a la última estación del grupo
       zeroline: false, showgrid: false, ticks: "outside", ticklen: 4,
       fixedrange: true                // sin zoom con el mouse
     },
@@ -461,7 +470,7 @@ async function descargarSeccion() {
 async function iniciarSeccion() {
   // Variables del menú: las de VARIABLES_MOSTRADAS (definidas en visor_campana.js), en el mismo orden,
   // revisadas en un Excel del transecto (todos tienen las mismas columnas)
-  const primera = ESTACIONES_TRANSECTO.find(id => campana.archivos[id]);
+  const primera = estacionesTransecto().find(id => campana.archivos[id]);
   const tabla = await cargarTabla(campana.archivos[primera].ruta);
   const selVariable = document.getElementById("secVariable");
   variablesDisponibles(tabla).forEach(n => selVariable.add(new Option(etiqueta(n), n)));
@@ -477,5 +486,6 @@ async function iniciarSeccion() {
     dibujarSeccion();
   });
 
+  seccionIniciada = true;   // desde aquí, cambiar de grupo (mostrarGrupo en visor.js) recalcula la sección
   calcularSeccion();
 }

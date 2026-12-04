@@ -140,14 +140,26 @@ select:focus-visible, input[type="number"]:focus-visible, button:focus-visible {
   color: var(--texto-suave);
 }
 
-/* ====== COLUMNA IZQUIERDA ====== */
-.lista-estaciones { display: flex; flex-direction: column; gap: 6px; margin-bottom: 22px; }
+/* ====== ESTACIONES (tarjeta de arriba, a todo el ancho) ====== */
+.caja-estaciones { margin-bottom: 18px; }
+.lista-estaciones { display: flex; flex-direction: column; gap: 14px; }
+/* Fila de los 3 botones de grupo, del mismo ancho */
+.grupos-botones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* Estaciones del grupo abierto: fichas ordenadas en filas, todas del mismo ancho */
+.grupo-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+}
+/* Cada ficha: nombre arriba, fecha y hora abajo */
 .estacion-item {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   width: 100%;
-  padding: 9px 12px;
+  padding: 8px 12px;
+  cursor: pointer;
   border: 1px solid var(--linea);
   border-left: 4px solid var(--escoria);
   border-radius: 8px;
@@ -163,6 +175,47 @@ select:focus-visible, input[type="number"]:focus-visible, button:focus-visible {
 }
 .estacion-id { font-family: "Outfit", Arial, sans-serif; font-weight: 600; font-size: 1rem; }
 .estacion-hora { font-size: 0.8rem; color: var(--texto-suave); }
+/* Botones de grupo ("Estaciones", "Transecto P", "Transecto T"): cada uno con el color de su grupo
+   (--color-grupo y --tinta-grupo los pone visor.js desde GRUPOS). Cerrado: borde y pastilla de color;
+   abierto: relleno completo de color. */
+.grupo-boton {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--color-grupo, var(--oceano));
+  border-radius: 8px;
+  background: var(--blanco);
+  color: var(--texto);
+  font-family: "Outfit", Arial, sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+.grupo-boton:hover { background: #f6f9fa; }
+.grupo-boton.abierto { background: var(--color-grupo, var(--oceano)); color: var(--tinta-grupo, var(--blanco)); }
+/* Cantidad de estaciones del grupo, en una pastilla a la derecha */
+.grupo-cantidad {
+  min-width: 26px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-grupo, var(--oceano));
+  color: var(--tinta-grupo, var(--blanco));
+  font-size: 0.8rem;
+  text-align: center;
+}
+.grupo-boton.abierto .grupo-cantidad { background: rgba(255, 255, 255, 0.25); color: inherit; }
+/* Borde izquierdo de cada estación con el color de su grupo */
+.grupo-lista .estacion-item,
+.grupo-lista .estacion-item:hover { border-left-color: var(--color-grupo, var(--escoria)); }
+.grupo-lista .estacion-item.activa { border-left-color: var(--turquesa); }
+
+/* Nombre del grupo en el título de la sección ("Sección transversal · Transecto P") */
+.sec-grupo { font-weight: 400; color: var(--texto-suave); }
+
+/* ====== COLUMNA IZQUIERDA (controles del perfil) ====== */
 
 .campo { margin-bottom: 14px; }
 .campo label { display: block; margin-bottom: 4px; font-size: 0.85rem; color: var(--texto-suave); }
@@ -291,13 +344,13 @@ select:focus-visible, input[type="number"]:focus-visible, button:focus-visible {
 @media (max-width: 1100px) {
   .tablero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .lateral { grid-column: 1 / -1; }
-  .lista-estaciones { flex-direction: row; flex-wrap: wrap; }
-  .estacion-item { width: auto; flex: 1 1 110px; }
 }
 
 /* ====== CELULAR: todo en una columna ====== */
 @media (max-width: 700px) {
   .tablero { grid-template-columns: 1fr; }
+  .grupos-botones { grid-template-columns: 1fr; }   /* en celular, los 3 botones uno debajo del otro */
+  .grupo-lista { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
   #grafico { height: 520px; }
   #mapa { min-height: 400px; }
   #secGrafico { height: 440px; }

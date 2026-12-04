@@ -29,6 +29,83 @@
    "id": "E40",
    "lat": -27.105833,
    "lon": -109.210833
+  },
+  {
+   "id": "E41",
+   "lat": -27.069167,
+   "lon": -109.286667
+  },
+  {
+   "id": "HangaOTeo",
+   "lat": -27.050557,
+   "lon": -109.361301,
+   "nombre": "Hanga O Teo"
+  },
+  {
+   "id": "E48",
+   "lat": -27.013056,
+   "lon": -109.415
+  },
+  {
+   "id": "P5",
+   "lat": -27.121411,
+   "lon": -109.513764
+  },
+  {
+   "id": "P4",
+   "lat": -27.1285,
+   "lon": -109.496617
+  },
+  {
+   "id": "P3",
+   "lat": -27.134494,
+   "lon": -109.481536
+  },
+  {
+   "id": "P2",
+   "lat": -27.140428,
+   "lon": -109.467253
+  },
+  {
+   "id": "T0",
+   "lat": -27.199111,
+   "lon": -109.466289
+  },
+  {
+   "id": "T1",
+   "lat": -27.16505,
+   "lon": -109.461419
+  },
+  {
+   "id": "T2",
+   "lat": -27.146158,
+   "lon": -109.453036,
+   "nombre": "T2/P1"
+  },
+  {
+   "id": "T3",
+   "lat": -27.128692,
+   "lon": -109.445419
+  },
+  {
+   "id": "T4",
+   "lat": -27.112903,
+   "lon": -109.438503
+  },
+  {
+   "id": "T5",
+   "lat": -27.096558,
+   "lon": -109.431286
+  },
+  {
+   "id": "T6",
+   "lat": -27.079925,
+   "lon": -109.423994
+  },
+  {
+   "id": "T7",
+   "lat": -27.062206,
+   "lon": -109.416197
   }
  ],
  "campanas": [
@@ -71,6 +148,96 @@
      "ruta": "datos/ctd/6_CTD_RAPA_NUI_E40_27.11.2026_17.11.xlsx",
      "fecha": "2026-11-27",
      "hora": "17:11",
+     "nota": null
+    },
+    "E41": {
+     "ruta": "datos/ctd/7_CTD_RAPA_NUI_E41_30.11.2026_10.45.xlsx",
+     "fecha": "2026-11-30",
+     "hora": "10:45",
+     "nota": null
+    },
+    "HangaOTeo": {
+     "ruta": "datos/ctd/8_CTD_RAPA_NUI_E_HANGA_O_TEO_30.11.2026_12.08.xlsx",
+     "fecha": "2026-11-30",
+     "hora": "12:08",
+     "nota": null
+    },
+    "E48": {
+     "ruta": "datos/ctd/9_CTD_RAPA_NUI_E48_30.11.2026_12.38.xlsx",
+     "fecha": "2026-11-30",
+     "hora": "12:38",
+     "nota": null
+    },
+    "P5": {
+     "ruta": "datos/ctd/10_CTD_RAPA_NUI_P5_30.11.2026_14.10.xlsx",
+     "fecha": "2026-11-30",
+     "hora": "14:10",
+     "nota": null
+    },
+    "P4": {
+     "ruta": "datos/ctd/11_CTD_RAPA_NUI_P4_30.11.2026_15.18.xlsx",
+     "fecha": "2026-11-30",
+     "hora": "15:18",
+     "nota": null
+    },
+    "P3": {
+     "ruta": "datos/ctd/12_CTD_RAPA_NUI_P3_30.11.2026_16.26.xlsx",
+     "fecha": "2026-11-30",
+     "hora": "16:26",
+     "nota": null
+    },
+    "P2": {
+     "ruta": "datos/ctd/13_CTD_RAPA_NUI_P2_30.11.2026_17.32.xlsx",
+     "fecha": "2026-11-30",
+     "hora": "17:32",
+     "nota": null
+    },
+    "T0": {
+     "ruta": "datos/ctd/14_CTD_RAPA_NUI_T0_01.11.2026_11.18.xlsx",
+     "fecha": "2026-12-01",
+     "hora": "11:18",
+     "nota": null
+    },
+    "T1": {
+     "ruta": "datos/ctd/15_CTD_RAPA_NUI_T1_01.12.2026_11.53.xlsx",
+     "fecha": "2026-12-01",
+     "hora": "11:53",
+     "nota": null
+    },
+    "T2": {
+     "ruta": "datos/ctd/16_CTD_RAPA_NUI_T2_01.12.2026_12.22.xlsx",
+     "fecha": "2026-12-01",
+     "hora": "12:22",
+     "nota": null
+    },
+    "T3": {
+     "ruta": "datos/ctd/17_CTD_RAPA_NUI_T3_01.12.2026_13.49.xlsx",
+     "fecha": "2026-12-01",
+     "hora": "13:49",
+     "nota": null
+    },
+    "T4": {
+     "ruta": "datos/ctd/18_CTD_RAPA_NUI_T4_01.12.2026_15.00.xlsx",
+     "fecha": "2026-12-01",
+     "hora": "15:00",
+     "nota": null
+    },
+    "T5": {
+     "ruta": "datos/ctd/19_CTD_RAPA_NUI_T5_01.12.2026_16.11.xlsx",
+     "fecha": "2026-12-01",
+     "hora": "16:11",
+     "nota": null
+    },
+    "T6": {
+     "ruta": "datos/ctd/20_CTD_RAPA_NUI_T6_01.12.2026_17.25.xlsx",
+     "fecha": "2026-12-01",
+     "hora": "17:25",
+     "nota": null
+    },
+    "T7": {
+     "ruta": "datos/ctd/21_CTD_RAPA_NUI_T7_01.12.2026_18.41.xlsx",
+     "fecha": "2026-12-01",
+     "hora": "18:41",
      "nota": null
     }
    }

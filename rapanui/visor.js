@@ -51,8 +51,12 @@ const NOMBRES = {
 const etiqueta = nombre => NOMBRES[nombre] || nombre;
 
 // Nombre que se muestra de cada estación: solo el número, sin la "E" del id ("E55" → "55").
-// El id con "E" se sigue usando por dentro (índice y archivos), así los datos no cambian.
-const nombreEstacion = id => id.replace(/^E/, "");
+// Si la estación tiene "nombre" en el índice, se usa ese ("HangaOTeo" → "Hanga O Teo", "T2" → "T2/P1").
+// El id se sigue usando por dentro (índice y archivos), así los datos no cambian.
+const nombreEstacion = id => {
+  const est = indice && indice.estaciones.find(e => e.id === id);
+  return (est && est.nombre) || id.replace(/^E/, "");
+};
 
 let indice = null;            // contenido de indice.json
 let campana = null;           // la campaña de esta página
@@ -75,6 +79,9 @@ L.control.scale({ imperial: false }).addTo(mapa);
 // Rojo escoria; al elegirlo (clic) se agranda y se pone turquesa; sin lance, gris.
 const COLOR_PIN = { normal: "#c0502f", elegido: "#1a8a8a", sinDatos: "#9aa0a6" };
 
+// Color del pin: el normal toma el color del grupo abierto (GRUPOS, más abajo); elegido y sin datos no cambian
+const colorPin = tipo => (tipo === "normal" && grupoActual !== null) ? GRUPOS[grupoActual].color : COLOR_PIN[tipo];
+
 function crearPin(id, tipo) {
   const grande = tipo === "elegido";
   const ancho = grande ? 30 : 18, alto = grande ? 40 : 24;   // tamaño del pin [px]
@@ -84,12 +91,27 @@ function crearPin(id, tipo) {
     iconAnchor: [ancho / 2, alto - 1],     // la punta del pin, abajo al centro
     html: `<svg viewBox="0 0 30 40" width="${ancho}" height="${alto}" aria-hidden="true">
              <path d="M15 1.5C7.5 1.5 1.5 7.4 1.5 14.8 1.5 24.6 15 38.5 15 38.5S28.5 24.6 28.5 14.8C28.5 7.4 22.5 1.5 15 1.5Z"
-                   fill="${COLOR_PIN[tipo]}" stroke="#ffffff" stroke-width="2.5"/>
+                   fill="${colorPin(tipo)}" stroke="#ffffff" stroke-width="2.5"/>
              <circle cx="15" cy="14.5" r="5" fill="#ffffff"/>
            </svg>
            <span class="pin-numero">${nombreEstacion(id)}</span>`
   });
 }
+
+// ====== GRUPOS DE ESTACIONES ======
+// Cada grupo es un botón en la columna izquierda. Al elegirlo, el mapa muestra solo sus estaciones
+// y se abre la lista de ese grupo. Para cambiar un grupo, edita solo esta lista (usa los id del índice).
+// T2 y P1 son el mismo punto: aparece en los dos transectos (y toma el color del grupo abierto).
+// "color": pines del mapa y botón del grupo; "tinta": color del texto sobre ese color (que se lea bien).
+const GRUPOS = [
+  { nombre: "Estaciones",  color: "#c0502f", tinta: "#ffffff",
+    estaciones: ["E55", "E54", "E33", "E35", "E39", "E40", "E41", "HangaOTeo", "E48"] },
+  { nombre: "Transecto P", color: "#e69f00", tinta: "#14222b",
+    estaciones: ["T2", "P2", "P3", "P4", "P5"] },
+  { nombre: "Transecto T", color: "#8e6bbf", tinta: "#ffffff",
+    estaciones: ["T0", "T1", "T2", "T3", "T4", "T5", "T6", "T7"] }
+];
+let grupoActual = null;   // posición en GRUPOS del grupo abierto (null: todos cerrados)
 
 function dibujarEstaciones() {
   const limites = [];
@@ -99,31 +121,82 @@ function dibujarEstaciones() {
       icon: crearPin(est.id, tieneDatos ? "normal" : "sinDatos"),
       title: "Estación " + nombreEstacion(est.id),
       interactive: tieneDatos
-    }).addTo(mapa);
+    });   // no se agrega al mapa aquí: lo hace mostrarGrupo
     if (tieneDatos) marcador.on("click", () => elegirEstacion(est.id));
     marcadores[est.id] = marcador;
     limites.push([est.lat, est.lon]);
   });
+  // El zoom del mapa se fija una sola vez, abarcando todas las estaciones, y no cambia al abrir grupos
   mapa.fitBounds(limites, { padding: [30, 30] });
   dibujarListaEstaciones();
+  mostrarGrupo(0);   // al inicio: abierto el primer grupo ("Estaciones"), con el perfil de su primera estación (55)
 }
 
-// ====== LISTA DE ESTACIONES (columna izquierda) ======
-// Un botón por estación, en el orden del índice (de oeste a este), con la hora del lance.
-// Funciona igual que hacer clic en el mapa.
+// Abre un grupo: deja en el mapa solo sus estaciones (sin mover el zoom), despliega su lista
+// y muestra el perfil de su primera estación. Siempre hay un grupo abierto.
+function mostrarGrupo(posicion) {
+  if (posicion === grupoActual) return;   // ya está abierto: no se cierra
+  grupoActual = posicion;
+  const ids = GRUPOS[posicion].estaciones.filter(id => marcadores[id]);
+  Object.entries(marcadores).forEach(([id, marcador]) => {
+    if (!ids.includes(id)) { marcador.remove(); return; }
+    // Se vuelve a dibujar el pin con el color del grupo (la estación elegida sigue en turquesa)
+    marcador.setIcon(crearPin(id, id === estacionActual ? "elegido" : "normal")).addTo(mapa);
+  });
+
+  document.querySelectorAll(".grupo-boton").forEach((b, i) => {
+    b.classList.toggle("abierto", i === posicion);
+    b.setAttribute("aria-expanded", i === posicion);
+  });
+  document.querySelectorAll(".grupo-lista").forEach((l, i) => { l.hidden = i !== posicion; });
+
+  if (!ids.includes(estacionActual)) elegirEstacion(ids[0]);
+  // La sección transversal (seccion.js) cambia al recorrido del grupo abierto
+  if (typeof seccionIniciada !== "undefined" && seccionIniciada) calcularSeccion();
+}
+
+// ====== LISTA DE ESTACIONES (tarjeta de arriba) ======
+// Arriba, una fila con un botón por grupo; debajo, las estaciones del grupo abierto (fecha y hora del lance).
+// Hacer clic en una estación funciona igual que hacer clic en el mapa.
+const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const diaCorto = f => { const [, m, d] = f.split("-"); return `${Number(d)} ${MESES_CORTOS[Number(m) - 1]}`; };
+
 function dibujarListaEstaciones() {
   const lista = document.getElementById("listaEstaciones");
   if (!lista) return;
-  indice.estaciones.forEach(est => {
-    const archivo = campana.archivos[est.id];
-    if (!archivo) return;
-    const boton = document.createElement("button");
-    boton.type = "button";
-    boton.className = "estacion-item";
-    boton.dataset.id = est.id;
-    boton.innerHTML = `<span class="estacion-id">${nombreEstacion(est.id)}</span><span class="estacion-hora">${archivo.hora || ""}</span>`;
-    boton.addEventListener("click", () => elegirEstacion(est.id));
-    lista.appendChild(boton);
+  const filaBotones = document.createElement("div");     // los 3 botones, uno al lado del otro
+  filaBotones.className = "grupos-botones";
+  const zonaListas = document.createElement("div");      // aquí se muestra la lista del grupo abierto
+  zonaListas.className = "grupos-listas";
+  lista.append(filaBotones, zonaListas);
+  GRUPOS.forEach((grupo, posicion) => {
+    const ids = grupo.estaciones.filter(id => campana.archivos[id]);
+
+    const botonGrupo = document.createElement("button");
+    botonGrupo.type = "button";
+    botonGrupo.className = "grupo-boton";
+    botonGrupo.style.setProperty("--color-grupo", grupo.color);   // estilo.css pinta el botón con este color
+    botonGrupo.style.setProperty("--tinta-grupo", grupo.tinta);
+    botonGrupo.innerHTML = `<span>${grupo.nombre}</span><span class="grupo-cantidad">${ids.length}</span>`;
+    botonGrupo.addEventListener("click", () => mostrarGrupo(posicion));
+    filaBotones.appendChild(botonGrupo);
+
+    const listaGrupo = document.createElement("div");
+    listaGrupo.className = "grupo-lista";
+    listaGrupo.style.setProperty("--color-grupo", grupo.color);   // borde izquierdo de cada estación
+    listaGrupo.hidden = true;
+    ids.forEach(id => {
+      const archivo = campana.archivos[id];
+      const fechaHora = [archivo.fecha ? diaCorto(archivo.fecha) : "", archivo.hora || ""].filter(Boolean).join(" · ");
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.className = "estacion-item";
+      boton.dataset.id = id;
+      boton.innerHTML = `<span class="estacion-id">${nombreEstacion(id)}</span><span class="estacion-hora">${fechaHora}</span>`;
+      boton.addEventListener("click", () => elegirEstacion(id));
+      listaGrupo.appendChild(boton);
+    });
+    zonaListas.appendChild(listaGrupo);
   });
 }
 
@@ -365,9 +438,6 @@ if (typeof L === "undefined" || typeof XLSX === "undefined" || typeof Plotly ===
       campana = indice.campanas.find(c => c.id === CAMPANA_ID);
       if (!campana) throw new Error(`La campaña "${CAMPANA_ID}" no está en el índice`);
       dibujarEstaciones();
-      // La página abre mostrando la primera estación (la más al oeste), así nunca aparece vacía
-      const primera = indice.estaciones.find(e => campana.archivos[e.id]);
-      if (primera) elegirEstacion(primera.id);
       // Si la página tiene ventana de descarga de datos (descarga_campana.js), se inicia aquí
       if (typeof iniciarDescarga === "function") iniciarDescarga();
       // Si la página también tiene sección vertical (seccion_campana.js), se inicia aquí

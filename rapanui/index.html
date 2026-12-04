@@ -19,7 +19,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.3/plotly-cartesian.min.js"></script>
   <!-- "?v=N": versión de los archivos. Súbela cada vez que cambien,
        así el navegador descarga la versión nueva en vez de usar una copia guardada. -->
-  <link rel="stylesheet" href="estilo.css?v=8">
+  <link rel="stylesheet" href="estilo.css?v=13">
 </head>
 
 <body>
@@ -63,14 +63,17 @@
   </dialog>
 
   <main class="contenedor">
-    <!-- ====== LISTA | PERFIL | MAPA ====== -->
-    <div class="tablero">
-      <!-- Columna izquierda: estaciones y controles del perfil -->
-      <aside class="caja lateral">
-        <h3 class="rotulo">Estaciones</h3>
-        <!-- Se llena sola desde el índice (de oeste a este), con la hora de cada lance -->
-        <div id="listaEstaciones" class="lista-estaciones"></div>
+    <!-- ====== ESTACIONES (arriba, a todo el ancho) ====== -->
+    <section class="caja caja-estaciones">
+      <h3 class="rotulo">Estaciones</h3>
+      <!-- Se llena sola: una fila con un botón por grupo (GRUPOS en visor.js) y, debajo, las estaciones del grupo abierto -->
+      <div id="listaEstaciones" class="lista-estaciones"></div>
+    </section>
 
+    <!-- ====== CONTROLES | PERFIL | MAPA ====== -->
+    <div class="tablero">
+      <!-- Columna izquierda: controles del perfil -->
+      <aside class="caja lateral">
         <div id="conEstacion" hidden>
           <div class="campo">
             <label for="selVariable">Variable</label>
@@ -113,9 +116,9 @@
       </section>
     </div>
 
-    <!-- ====== SECCIÓN (de oeste a este por la costa sur: E55 → E40) ====== -->
+    <!-- ====== SECCIÓN: la del grupo abierto (Estaciones, Transecto P o Transecto T; ver GRUPOS en visor.js) ====== -->
     <section class="caja caja-seccion">
-      <h2>Sección transversal</h2>
+      <h2>Sección transversal <span id="secGrupo" class="sec-grupo"></span></h2>
 
       <div id="secGrafico"></div>
 
@@ -149,8 +152,8 @@
 
   <!-- Qué campaña mostrar (id en datos/indice.json) -->
   <script>const CAMPANA_ID = "rapanui_2026";</script>
-  <script src="visor.js?v=7"></script>
-  <script src="seccion.js?v=5"></script>
+  <script src="visor.js?v=14"></script>
+  <script src="seccion.js?v=6"></script>
   <script src="descarga.js?v=2"></script>
 </body>
 </html>
